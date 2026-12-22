@@ -38,6 +38,7 @@ namespace LuckyTrio.Tests
                     Assert.AreEqual((Symbol)target, view.Center);
                     Assert.AreEqual("slot-symbol" + (target + 1), visible.sprite.name);
                     Assert.AreEqual(Vector2.zero, visible.rectTransform.anchoredPosition);
+                    Assert.AreEqual(visible.rectTransform.sizeDelta.x, visible.rectTransform.sizeDelta.y);
                     Assert.AreEqual(visible.rectTransform.rect.width, visible.rectTransform.rect.height);
                 }
             }

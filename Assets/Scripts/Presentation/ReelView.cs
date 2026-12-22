@@ -65,8 +65,10 @@ namespace LuckyTrio
                 var cell = cells[i];
                 int symbol = Mod4(origin + step);
                 cell.sprite = symbols[symbol];
-                float edge = Mathf.Clamp01(Mathf.Abs(offset) * pitch / rectHeight);
-                float squash = 1 - edge * edge * 0.34f;
+                float edge = Mathf.Clamp01(Mathf.Abs(offset) * pitch / RectHeight);
+                // Leave a flat shoulder around the payline. Tiny residual
+                // changes in rect size can otherwise be coalesced by Unity.
+                float squash = edge < 0.012f ? 1f : 1 - edge * edge * 0.34f;
                 float factor = symbol == (int)Symbol.Bars ? 0.87f : 1;
                 float size = symbolSize * factor * (1 + (step == nearest ? pulse : 0));
                 cell.rectTransform.sizeDelta = new Vector2(size, size * squash);
@@ -76,6 +78,6 @@ namespace LuckyTrio
             }
         }
 
-        private float rectHeight => ((RectTransform)transform).rect.height;
+        private float RectHeight => ((RectTransform)transform).rect.height;
     }
 }
