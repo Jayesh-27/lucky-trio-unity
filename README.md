@@ -37,7 +37,7 @@ Each session starts with 1,000 credits. Choose 10, 50 or 100 credits per spin. T
 | Three BAR symbols | 15× | 150 | 750 | 1,500 |
 | Three sevens | 30× | 300 | 1,500 | 3,000 |
 
-For example, a 10-credit spin landing three cherries takes the starting balance from 1,000 to 990, then to 1,040. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
+In the [recorded cherry win](Docs/Cherries.png), the balance started at 1,090. A 10-credit bet took it to 1,080, then the 50-credit award brought it to 1,130. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
 
 Each reel independently draws one of four equally likely symbols. Four of 64 possible lines win, so the match probability is 1 in 16. There are no forced wins or changes in odds after a losing streak.
 
