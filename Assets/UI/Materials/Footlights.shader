@@ -40,6 +40,35 @@ Shader "Lucky Trio/Footlights"
                 return o;
             }
 
+            // Cabinet-space measurements keep the dust and the optical cone aligned.
+            half4 Spotlight(float2 uv)
+            {
+                float x = uv.x * 112;
+                float y = (1 - uv.y) * 90;
+                float t = saturate((y - 25) / 144);
+                float a = x - 5 + 41 * t;
+                float width = 12 + 69 * t;
+                float cone = 1 - smoothstep(.08, 1.0, abs(a) / width);
+                float3 col = float3(.115,.032,.022) + float3(.12,.055,.025) * saturate(1 - abs(x)/97);
+                col += float3(1,.69,.28) * cone * (.92 - .66*t) * smoothstep(19,26,y);
+                col += float3(.40,.22,.06) * exp(-.00047 * (a*a + (y-26)*(y-26)));
+
+                // Fluted brass hood, rolled rim and luminous recessed aperture.
+                float h = y - 22 - .15*(x-5);
+                float dx = x-5 + .16*h;
+                float radius = 21 + .32 * h;
+                float shell = (1-smoothstep(radius-1,radius,abs(dx))) * (1-smoothstep(0,1,h));
+                float metal = .42 + .36*cos(dx*.30) + .15*cos(dx*1.05);
+                col = lerp(col, float3(1,.59,.18)*metal, shell);
+                float ring = length(float2(dx/22,h/6.3));
+                col = lerp(col,float3(.95,.57,.19),1-smoothstep(.9,1.1,ring));
+                col = lerp(col,float3(1,.95,.68),1-smoothstep(.61,.82,ring));
+                float edge = 1-smoothstep(73,110,abs(x));
+                edge *= 1-smoothstep(138,173,y);
+                edge *= 1-smoothstep(146,163,y+.86*x);
+                return half4(col,edge);
+            }
+
             // Different quads in one batch share the same optical primitives.
             half4 frag(Varyings i) : SV_Target
             {
@@ -48,6 +77,7 @@ Shader "Lucky Trio/Footlights"
                 float r = length(p);
                 float kind = i.data.z;
                 if (kind < 0.5) return result;
+                if (kind > 7.5) return Spotlight(p);
 
                 if (kind < 1.5) // soft glow
                 {

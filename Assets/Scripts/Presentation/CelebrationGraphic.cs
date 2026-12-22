@@ -10,7 +10,7 @@ namespace LuckyTrio
     /// </summary>
     public sealed class CelebrationGraphic : MaskableGraphic
     {
-        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star, Shade, Lens }
+        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star, Shade, Lens, Spotlight }
 
         private static readonly Color Gold = new Color(1, 0.68f, 0.07f);
         private static readonly Color Ice = new Color(0.05f, 0.98f, 1);
@@ -134,6 +134,10 @@ namespace LuckyTrio
 
         private void HouseLights()
         {
+            // Render clean lamp housings and cones over the static specks on the plate.
+            Quad(new Vector2(274, 90), 224, 180, Cream, 1, Shape.Spotlight);
+            Quad(new Vector2(1398, 90), -224, 180, Cream, 1, Shape.Spotlight);
+
             // Marquee lamps are baked bright in the cabinet texture. Shade each
             // glass lens first, then let the moving peaks reveal the original white.
             for (int i = 0; i < arch.Length; i++)
@@ -143,17 +147,19 @@ namespace LuckyTrio
                 Quad(arch[i], 74, 74, Cream, energy * .76f, Shape.Glow);
             }
 
-            for (int i = 0; i < 118; i++)
+            for (int i = 0; i < 144; i++)
             {
-                float u = Repeat(Random01(i) + time * (.075f + .12f * Random01(234 + i)), 1);
-                float x = 273 - 15 * u + (Random01(i + 10) - .5f) * (49 + 57 * u);
-                x += Sin(time * 1.4f + i) * 6;
+                float age = Repeat(Random01(i) + time * (.17f + .21f * Random01(234 + i)), 1);
+                float u = age * (.62f + .38f * age);
+                float spread = (Random01(i + 10) - .5f) * (15 + 112 * u);
+                float drift = Sin(time * 1.3f + i) * 5 * u;
+                float x = 279 - 41 * u + spread + drift;
                 if (i % 2 == 1) x = 1672 - x;
-                var center = new Vector2(x, 149 * u);
-                float size = 3 + 8 * Random01(i + 477);
-                float alpha = Sin(PI * u) * (.3f + .7f * Wave(i + time * 3));
+                var center = new Vector2(x, 25 + 144 * u);
+                float size = (4 + 7 * Random01(i + 477)) * (.65f + .6f * u);
+                float alpha = Sin(PI * age) * (.42f + .58f * Wave(i + time * 3));
                 Quad(center, size, size, Cream, alpha, Shape.Glow);
-                Quad(center, size * .29f, size * .29f, Cream, alpha, Shape.Lens);
+                Quad(center, size * .28f, size * .28f, Cream, alpha, Shape.Lens);
             }
         }
 
