@@ -51,6 +51,7 @@ namespace LuckyTrio
             if (lit == null) return;
             lit.group.localScale = Vector3.one;
             lit.background.color = Color.clear;
+            lit.award.color = new Color32(255, 218, 131, 255);
             lit = null;
         }
 
@@ -65,7 +66,8 @@ namespace LuckyTrio
             }
             if (lit == null) return;
             float beat = 0.5f + 0.5f * Mathf.Cos(Time.unscaledTime * 10);
-            lit.background.color = new Color(1, 0.63f, 0.15f, 0.18f + 0.24f * beat);
+            lit.background.color = new Color(1, 0.58f, 0.09f, 0.52f + 0.48f * beat);
+            lit.award.color = Color.Lerp(new Color(1, .86f, .48f), Color.white, beat);
             lit.group.localScale = Vector3.one * (1.01f + 0.035f * beat);
         }
     }

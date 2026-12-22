@@ -8,14 +8,14 @@ namespace LuckyTrio
     {
         private const int Bands = 40;
         private Vector2 effects;
-        private float centre, arc, radius, perspective;
+        private float centre, arc, radius, perspective, faceWidth;
 
         public void SetRoll(float offset, float pitch, float windowHeight, float size, float blur, float shine)
         {
             var next = new Vector2(blur, shine);
             // A shorter angular pitch lets Classic show the adjacent symbols.
             bool stacked = pitch < windowHeight * .75f;
-            float step = stacked ? .68f : 1.82f;
+            float step = stacked ? .68f : 1.43f;
             float angle = offset * step;
             float span = step * size / pitch;
             if (effects == next && centre == angle && arc == span) return;
@@ -25,6 +25,9 @@ namespace LuckyTrio
             perspective = stacked ? .34f : .88f;
             // The projected silhouette lies just beyond the lip of the window.
             radius = windowHeight * .535f * Mathf.Sqrt(1 + 2 * perspective);
+            // Compensate for the projected arc length at the centre line.
+            // Preserve the original proportions without scaling the entire stage.
+            faceWidth = size * (stacked ? 1.03f : 1.14f);
             rectTransform.anchoredPosition = new Vector2(0, Project(Mathf.Clamp(centre, -Horizon, Horizon)));
             SetVerticesDirty();
         }
@@ -45,7 +48,6 @@ namespace LuckyTrio
             var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
             var vertex = UIVertex.simpleVert;
             vertex.uv1 = effects;
-            float width = rectTransform.rect.width;
             float origin = rectTransform.anchoredPosition.y;
             for (int i = 0; i <= Bands; i++)
             {
@@ -53,7 +55,7 @@ namespace LuckyTrio
                 float angle = Mathf.Lerp(bottom, top, i / (float)Bands);
                 float t = (angle - centre) / arc + .5f;
                 float y = Project(angle) - origin;
-                float halfWidth = width * .5f * Scale(angle);
+                float halfWidth = faceWidth * .5f * Scale(angle);
                 float depth = 1 - Mathf.Cos(angle);
                 Color lit = color;
                 lit.r *= 1 - .58f * depth;
