@@ -6,22 +6,6 @@ namespace LuckyTrio.Tests
     public sealed class ReelTimingTests
     {
         [Test]
-        public void TheatreStartsAtSpeedAndRevealsEachReelSeparately()
-        {
-            var timing = UnityEditor.AssetDatabase.LoadAssetAtPath<ReelTiming>("Assets/Animations/Theatre.asset");
-            for (int reel = 0; reel < 3; reel++)
-            {
-                int steps = timing.MinimumSteps(reel);
-                Assert.AreEqual(0, timing.Position(0, reel, steps, out float speed), .001f);
-                Assert.Greater(speed, 15);
-                Assert.AreEqual(2.6f + 1.35f * reel, timing.Impact(reel), .001f);
-                timing.Position(timing.Impact(reel) - .2f, reel, steps, out float slowed);
-                Assert.Less(slowed, 2);
-                Assert.AreEqual(steps, timing.Position(6, reel, steps, out _));
-            }
-        }
-
-        [Test]
         public void CurvesAreContinuousAndEndExactlyEvenAfterFrameSkips()
         {
             var timing = ScriptableObject.CreateInstance<ReelTiming>();

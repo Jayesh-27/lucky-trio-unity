@@ -11,21 +11,17 @@ namespace LuckyTrio
         private static readonly (Symbol Left, Symbol Middle, Symbol Right)[] LosingLines = BuildLosingLines();
         private readonly Random random;
         private int betIndex;
-        private int testStep;
-        public int SpinsToWin => 3 - testStep;
         private Spin pending;
 
-        public bool TestMode { get; }
         public int Credits { get; private set; } = StartingCredits;
         public int Bet => Bets[betIndex];
         public bool Busy => pending != null;
         public bool Empty => Credits < Bets[0];
 
         // One PRNG per session. Presentation effects never consume outcome draws.
-        public SlotSession(Random random, bool testMode = false)
+        public SlotSession(Random random)
         {
             this.random = random ?? throw new ArgumentNullException(nameof(random));
-            TestMode = testMode;
         }
 
         public bool ChangeBet(int direction)
@@ -39,19 +35,12 @@ namespace LuckyTrio
             return betIndex != original;
         }
 
-        public bool TryBegin(out Spin spin) => Begin(false, out spin);
-
-        public bool TryTestWin(out Spin spin) => Begin(true, out spin);
-
-        private bool Begin(bool forceWin, out Spin spin)
+        public bool TryBegin(out Spin spin)
         {
             spin = null;
-            if ((forceWin && !TestMode) || Busy || Credits < Bet) return false;
+            if (Busy || Credits < Bet) return false;
 
-            // The manual test button leaves the loss, loss, win cycle untouched.
-            if (TestMode && !forceWin) testStep = (testStep + 1) % 3;
-            bool match = TestMode ? forceWin || testStep == 0 : random.Next(6) == 0;
-            spin = DrawSpin(match);
+            spin = DrawSpin(random.Next(6) == 0);
             pending = spin;
             Credits -= spin.Bet;
             return true;

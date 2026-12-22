@@ -9,7 +9,7 @@ namespace LuckyTrio.Tests
     public sealed class CabinetTests
     {
         [Test]
-        public void BoardFollowsBothCabinetsAndAllBets()
+        public void BoardUsesClassicSymbolsAndAllBets()
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Lucky Trio.unity");
             try
@@ -18,7 +18,7 @@ namespace LuckyTrio.Tests
                     .SelectMany(root => root.GetComponentsInChildren<GameController>(true)).Single();
                 var board = game.GetComponentInChildren<PayoutBoard>(true);
                 var cabinets = game.GetComponentsInChildren<CabinetView>(true);
-                Assert.AreEqual(2, cabinets.Length);
+                Assert.AreEqual(1, cabinets.Length);
                 foreach (var cabinet in cabinets)
                 foreach (int bet in new[] { 10, 50, 100, 250, 500 })
                 {
@@ -39,7 +39,6 @@ namespace LuckyTrio.Tests
             }
         }
 
-        [TestCase("Midnight Premiere")]
         [TestCase("Classic")]
         public void OnlyWinsRaiseTheSignAndLights(string name)
         {

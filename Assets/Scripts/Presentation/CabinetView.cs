@@ -16,14 +16,12 @@ namespace LuckyTrio
         private int lastCredits = -1;
         private int lastCounted;
 
-        public string Message => marquee.Message;
         public Sprite ArtFor(Symbol symbol) => reels[0].ArtFor(symbol);
         public bool Stopped => reels[0].Stopped && reels[1].Stopped && reels[2].Stopped;
         public Symbol Center(int reel) => reels[reel].Center;
 
         public void Bind(Action play, Action<int> adjust)
         {
-            if (spin.targetGraphic is RawImage) spin.gameObject.AddComponent<SpinFace>();
             spin.onClick.AddListener(() => play());
             if (lever != null) lever.onClick.AddListener(() => play());
             decrease.onClick.AddListener(() => adjust(-1));
@@ -63,10 +61,10 @@ namespace LuckyTrio
         public void SetBet(int amount) => bet.text = amount.ToString(CultureInfo.InvariantCulture);
         public void Show(string message) => marquee.Show(message);
 
-        public void Begin(Spin result, bool preview)
+        public void Begin(Spin result)
         {
             SetControls(false);
-            Show(preview ? "PREVIEW SPIN" : "GOOD LUCK");
+            Show("GOOD LUCK");
             lights.Begin();
             for (int i = 0; i < reels.Length; i++) reels[i].StartSpin(result[i]);
         }
@@ -81,17 +79,17 @@ namespace LuckyTrio
             }
         }
 
-        public void Finish(int award, bool preview = false)
+        public void Finish(int award)
         {
-            bool win = preview || award > 0;
+            bool win = award > 0;
             lights.Finish(win);
             lastCounted = -1;
-            Show(preview ? "PREVIEW WIN" : win ? "WINNER!" : "NO MATCH");
+            Show(win ? "WINNER!" : "NO MATCH");
         }
 
-        public void Pulse(float seconds, int counted, bool preview)
+        public void Pulse(float seconds, int counted)
         {
-            if (!preview && counted > 0 && lastCounted != counted)
+            if (counted > 0 && lastCounted != counted)
             {
                 Show("WON +" + counted);
                 lastCounted = counted;
