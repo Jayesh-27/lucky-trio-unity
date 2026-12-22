@@ -9,7 +9,13 @@ namespace LuckyTrio
         private AudioSource speaker;
         public bool Muted => speaker.mute;
 
-        private void Awake() => speaker = GetComponent<AudioSource>();
+        private void Awake()
+        {
+            speaker = GetComponent<AudioSource>();
+            // Keep relative cue levels while trimming only this machine's mix.
+            speaker.volume *= 0.75f;
+        }
+
         public void Toggle()
         {
             speaker.mute = !speaker.mute;
