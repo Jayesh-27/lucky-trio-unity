@@ -8,7 +8,9 @@ namespace LuckyTrio
     public sealed class GameController : MonoBehaviour
     {
         private enum Phase { Ready, Spinning, Reward, Rules, Depleted }
-        private const float RewardDuration = 3.1f;
+        [SerializeField] private PayoutBoard board;
+        [SerializeField] private Button testSwitch, testBadge;
+        [SerializeField] private Text modeLabel, oddsLabel;
 
         [SerializeField] private CabinetView theatre, classic;
         [SerializeField] private CabinetAudio sound;
@@ -20,6 +22,8 @@ namespace LuckyTrio
         [SerializeField] private Image[] prizeIcons;
 
         private SlotSession game;
+        private SlotSession regular;
+        private SlotSession testing;
         private CabinetView view;
         private Phase phase;
         private Spin spin;
@@ -32,7 +36,11 @@ namespace LuckyTrio
         private void Awake()
         {
             Application.targetFrameRate = 60;
-            game = new SlotSession(new System.Random(System.Guid.NewGuid().GetHashCode()));
+            regular = new SlotSession(new System.Random(System.Guid.NewGuid().GetHashCode()));
+            testing = new SlotSession(new System.Random(System.Guid.NewGuid().GetHashCode()), true);
+            game = StartInTestMode() ? testing : regular;
+            testSwitch.onClick.AddListener(ToggleTest);
+            testBadge.onClick.AddListener(ToggleTest);
             theatre.Bind(Play, AdjustBet);
             classic.Bind(Play, AdjustBet);
             switchSkin.onClick.AddListener(SwitchSkin);
@@ -49,10 +57,31 @@ namespace LuckyTrio
             ResetDisplay();
         }
 
+        private static bool StartInTestMode()
+        {
+            if (!System.Uri.TryCreate(Application.absoluteURL, System.UriKind.Absolute, out var url))
+                return false;
+            return System.Array.IndexOf(url.Query.TrimStart('?').Split('&'), "test=1") >= 0;
+        }
+
+        private void ToggleTest()
+        {
+            if (phase != Phase.Ready && phase != Phase.Rules) return;
+            sound.Click();
+            rules.gameObject.SetActive(false);
+            game = game.TestMode ? regular : testing;
+            ResetDisplay();
+        }
+
         private void ResetDisplay()
         {
             view.Display(Symbol.Cherries, Symbol.Seven, Symbol.Bell);
-            view.Show("MATCH 3 TO WIN");
+            testBadge.gameObject.SetActive(game.TestMode);
+            modeLabel.text = game.TestMode ? "NORMAL PLAY" : "TEST MODE";
+            oddsLabel.text = game.TestMode
+                ? "Test mode   /   80% wins   /   Separate virtual credits"
+                : "1 in 6 wins   /   Virtual credits only";
+            view.Show(game.TestMode ? "TEST MODE" : "MATCH 3 TO WIN");
             Ready();
         }
 
@@ -61,7 +90,8 @@ namespace LuckyTrio
             if (Input.GetKeyDown(KeyCode.M)) ToggleSound();
             if (phase == Phase.Ready)
             {
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Play();
+                if (Input.GetKeyDown(KeyCode.T)) ToggleTest();
+                else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Play();
                 else if (Input.GetKeyDown(KeyCode.LeftArrow)) AdjustBet(-1);
                 else if (Input.GetKeyDown(KeyCode.RightArrow)) AdjustBet(1);
                 else if (Input.GetKeyDown(KeyCode.Tab)) SwitchSkin();
@@ -75,13 +105,11 @@ namespace LuckyTrio
             else if (phase == Phase.Reward)
             {
                 float elapsed = Time.unscaledTime - started;
-                view.Pulse(elapsed);
-                if (!preview)
-                {
-                    float progress = Mathf.SmoothStep(0, 1, (elapsed - 1.3f) / 1.65f);
-                    view.SetCredits(game.Credits - spin.Payout + Mathf.RoundToInt(spin.Payout * progress));
-                }
-                if (elapsed >= RewardDuration) FinishReward();
+                float progress = Mathf.SmoothStep(0, 1, (elapsed - 1.45f) / 3.2f);
+                int counted = Mathf.RoundToInt(spin.Payout * progress);
+                view.Pulse(elapsed, counted, preview);
+                if (!preview) view.SetCredits(game.Credits - spin.Payout + counted);
+                if (elapsed >= CabinetLights.ShowDuration) FinishReward();
             }
             else
             {
@@ -138,6 +166,7 @@ namespace LuckyTrio
             if (!game.Settle(spin)) return;
             view.Finish(spin.Payout);
             view.SetBet(game.Bet);
+            board.Refresh(view, game.Bet);
             if (spin.Payout > 0)
             {
                 BeginReward();
@@ -151,6 +180,7 @@ namespace LuckyTrio
 
         private void BeginReward()
         {
+            board.Highlight(spin[0]);
             sound.Celebrate();
             phase = Phase.Reward;
             started = Time.unscaledTime;
@@ -158,6 +188,8 @@ namespace LuckyTrio
 
         private void FinishReward()
         {
+            board.Clear();
+            view.EndShow();
             if (preview)
             {
                 view.Display(previousLine[0], previousLine[1], previousLine[2]);
@@ -172,13 +204,14 @@ namespace LuckyTrio
             phase = Phase.Ready;
             view.SetCredits(game.Credits);
             view.SetBet(game.Bet);
+            board.Refresh(view, game.Bet);
             SetNavigation(true);
             view.SetControls(true);
         }
 
         private void SetNavigation(bool enabled)
         {
-            help.interactable = switchSkin.interactable = enabled;
+            help.interactable = switchSkin.interactable = testBadge.interactable = enabled;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
@@ -192,6 +225,7 @@ namespace LuckyTrio
             }
             sound.Chime();
             view.SetBet(game.Bet);
+            board.Refresh(view, game.Bet);
             view.Show("BET " + game.Bet);
         }
 
