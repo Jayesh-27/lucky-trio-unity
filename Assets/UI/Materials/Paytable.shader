@@ -1,5 +1,9 @@
 Shader "Lucky Trio/Paytable"
 {
+    Properties
+    {
+        [PerRendererData] _MainTex ("UI texture", 2D) = "white" {}
+    }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
