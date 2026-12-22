@@ -1,15 +1,15 @@
 # Lucky Trio
 
-Lucky Trio is a three-reel Unity slot game built for the Underpin Technology assignment. Match all three symbols on the centre line to earn virtual credits. The Classic cabinet uses the art and symbols supplied with the assignment.
+Lucky Trio is a three-reel Unity slot game built for the Underpin Technology assignment. Match all three symbols on the centre line to earn virtual credits. The gold Midnight Premiere cabinet pairs Art Deco artwork with controls from the supplied assignment pack.
 
 | Ready to spin | Reels in motion | Winning spin |
 | --- | --- | --- |
-| ![Classic cabinet at rest](Docs/Classic.png) | ![The Classic reels spinning](Docs/ClassicSpin.png) | ![A matched centre line and the win celebration](Docs/ClassicWin.png) |
+| ![gold cabinet at rest](Docs/Gold.png) | ![The reels spinning](Docs/GoldSpin.png) | ![A matched centre line and the win celebration](Docs/GoldWin.png) |
 
 <details>
-<summary>Watch a Classic spin and win</summary>
+<summary>Watch a spin and win</summary>
 
-![A complete Classic spin from pressing Spin through the credit count-up](Docs/ClassicWin.gif)
+![A complete spin from pressing Spin through the credit count-up](Docs/GoldWin.gif)
 
 </details>
 
@@ -25,16 +25,16 @@ Open [the local game](http://127.0.0.1:8080/) in a WebGL 2 browser. Stop the ser
 
 | Action | Control |
 | --- | --- |
-| Spin | Spin button or the cabinet lever |
+| Spin | Spin button |
 | Change bet | Arrows beside the bet |
 | View rules and payouts | Information button |
-| Enter fullscreen | Expand icon |
+| Toggle fullscreen | Expand or collapse icon in the upper right |
 | Toggle audio | Speaker button |
 | Refill credits when empty | Free refill button |
 
 ## How a spin pays
 
-Each session starts with 1,000 credits. Choose 10, 50, 100, 250 or 500 credits per spin. The stake is deducted once when a spin starts. A match adds the **full award** below after the last drum settles. Two matching symbols pay zero. The partially visible rows on Classic are decorative.
+Each session starts with 1,000 credits. Choose 10, 50, 100, 250 or 500 credits per spin. The stake is deducted once when a spin starts. A match adds the **full award** below after the last drum settles. Two matching symbols pay zero.
 
 | Centre line | Multiplier | Bet 10 | Bet 50 | Bet 100 | Bet 250 | Bet 500 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -58,19 +58,19 @@ Each spin has a 1 in 6 chance of matching. The game draws the full centre line b
 
 ## Design and implementation
 
-The fullscreen icon hides in fullscreen and while a dialog is open. The WebGL canvas uses the full browser viewport. The cabinet scales uniformly with the available space, leaving margins on displays with a different aspect ratio. A curved mesh confines pointer feedback to the red Spin button inside its brass surround.
+The fullscreen toggle stays available during play and hides while a dialog is open. The WebGL canvas uses the full browser viewport. The cabinet scales uniformly with the available space, leaving margins on displays with a different aspect ratio. A curved mesh confines pointer feedback to the red Spin button inside its brass surround.
 
-The reels pull back slightly, accelerate, then brake one by one at 0.70-second intervals. The same spin result sets the final symbols and the award. A matching line starts a 5.6-second celebration with fireworks, flying coins and a credit count-up.
+The reels launch at roughly 22 symbols per second and brake one at a time, revealing the results at 3.3, 4.9 and 6.5 seconds. The same spin result sets the final symbols and the award. A matching line starts a 5.6-second celebration with fireworks, flying coins and a credit count-up.
 
 - [SlotSession](Assets/Scripts/Core/SlotSession.cs) owns credit transactions. A single immutable [Spin](Assets/Scripts/Core/Spin.cs) holds the three stops, stake and payout. Only the pending receipt can settle.
 - [GameController](Assets/Scripts/GameController.cs) gates input during motion and reward playback. The info panel shows the payouts at the current bet.
-- [ReelView](Assets/Scripts/Presentation/ReelView.cs) recycles five masked cells per reel. The stop distance is an integer number of symbol pitches. The [reel timing asset](Assets/Animations/Mechanical.asset) controls acceleration, braking, stagger and rebound. Elapsed time determines position, so frame drops cannot accumulate a landing error.
+- [ReelView](Assets/Scripts/Presentation/ReelView.cs) recycles five masked cells per reel. The stop distance is an integer number of symbol pitches. The [reel timing asset](Assets/Animations/Theatre.asset) controls acceleration, braking, stagger and rebound. Elapsed time determines position, so frame drops cannot accumulate a landing error.
 - The [drum shader](Assets/UI/Materials/Drum.shader) samples along the direction of motion. [ReelGlyph](Assets/Scripts/Presentation/ReelGlyph.cs) rotates strips of artwork around the axle of each reel. A perspective projection and tangent clipping let symbols emerge around the rim, face the player and rotate out of sight. The final position stays centred on the payline.
 - [PayoutBoard](Assets/Scripts/Presentation/PayoutBoard.cs) shares its multipliers with the spin receipt. [CelebrationGraphic](Assets/Scripts/Presentation/CelebrationGraphic.cs) draws sparks, stage lighting and confetti only for wins.
 - [EditMode tests](Assets/Tests/Editor) cover every line at each stake, duplicate input and settlement, depleted balances, frame skips and the final sprite and alignment of the reel prefab.
 
 ## Assets and extras
 
-The [supplied pack](Assets/Art/Underpin) provides the reel symbols, cabinet, lever, backdrop and controls. The supplied reference GIF informed the stacked reel layout. Extras include a bet-aware payout board, sound and mute controls, a free virtual-credit refill, and the animated celebration. The gold [Big Win sign](Assets/Art/Theatre/BigWin.png) was created with built-in image generation. The sound cues were synthesized for the project.
+The [supplied pack](Assets/Art/Underpin) provides the payout-panel close control and other UI art. The supplied reference GIF informed the cabinet layout. The gold cabinet and enamel symbols were made for this project with image generation. Extras include a bet-aware payout board, sound and mute controls, a free virtual-credit refill, and the animated celebration. The gold [Big Win sign](Assets/Art/Theatre/BigWin.png) was created with built-in image generation. The sound cues were synthesized for the project.
 
 The project was developed with AI assistance. The supplied art is included for assignment review. No separate licence for reusing that artwork is granted here.

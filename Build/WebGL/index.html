@@ -11,10 +11,9 @@
     html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at center,#143539 0%,#100c13 82%,#07080d);color:#fff2cd}
     body,main,#loading{display:grid;place-items:center}
     main{width:100vw;height:100vh;position:relative}
-    #full{position:absolute;top:calc(50% - min(29vh,19.2vw));right:calc(50% - min(42.2vw,63.62vh));transform:translateY(-50%);
-      width:min(4.3vw,6.5vh);aspect-ratio:1;border:2px solid #e9b765;border-radius:50%;background:linear-gradient(#093a3c,#020709);color:#ffe2a0;cursor:pointer;display:grid;place-items:center;padding:0}
-    #full[hidden], :fullscreen #full{display:none}
-    @media (display-mode: fullscreen){#full{display:none}}
+    #full{position:absolute;top:calc(50% - min(29vh,19.2vw));right:calc(50% - min(42.8vw,64.1vh));transform:translateY(-50%);
+      width:clamp(32px,min(4.3vw,6.5vh),65px);aspect-ratio:1;border:2px solid #e9b765;border-radius:50%;background:linear-gradient(#093a3c,#020709);color:#ffe2a0;cursor:pointer;display:grid;place-items:center;padding:0}
+    #full[hidden], #full svg[hidden]{display:none}
     #full:hover{color:white;box-shadow:0 0 14px #ffca72}
     #full svg{width:52%}
     canvas{position:absolute;inset:0;display:block;outline:0;width:100%;height:100%;touch-action:none}
@@ -34,7 +33,7 @@
   <main>
     <canvas id="game" width="1338" height="844" tabindex="0"
       aria-label="Lucky Trio slot machine"></canvas>
-    <button hidden id="full" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3H10 M14 3H21V10 M3 14V21H10 M14 21H21V14"/></svg></button>
+    <button hidden id="full" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3H10 M14 3H21V10 M3 14V21H10 M14 21H21V14"/></svg><svg hidden viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 9H9V3 M15 3V9H21 M9 21V15H3 M21 15H15V21"/></svg></button>
     <section id="loading">
       <h1>LUCKY TRIO</h1>
       <progress max="1" value="0" aria-label="Game download"></progress>
@@ -44,15 +43,18 @@
   <script>
     const canvas = document.querySelector('canvas');
     const full = document.querySelector('#full');
-    const display = matchMedia('(display-mode: fullscreen)');
+    const [expand, collapse] = full.querySelectorAll('svg');
     let modal = false;
     let ready = false;
     function syncFullscreen() {
-      full.hidden = !ready || modal || !document.fullscreenEnabled ||
-        !!document.fullscreenElement || display.matches;
+      const active = !!document.fullscreenElement;
+      full.hidden = !ready || modal || (!document.fullscreenEnabled && !active);
+      full.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      full.setAttribute('aria-label', full.title);
+      expand.toggleAttribute('hidden', active);
+      collapse.toggleAttribute('hidden', !active);
     }
     document.addEventListener('fullscreenchange', syncFullscreen);
-    display.addEventListener('change', syncFullscreen);
     document.addEventListener('lucky-trio-modal', event => {
       modal = event.detail;
       syncFullscreen();
