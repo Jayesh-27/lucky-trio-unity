@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Lucky Trio.unity
+    guid: 8ec03331ca3a9e64f9adfd6fdcc55382
   m_configObjects: {}
