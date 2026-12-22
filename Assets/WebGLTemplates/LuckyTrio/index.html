@@ -11,11 +11,11 @@
     html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at center,#143539 0%,#100c13 82%,#07080d);color:#fff2cd}
     body,main,#loading{display:grid;place-items:center}
     main{width:100vw;height:100vh;position:relative}
-    #full{position:absolute;top:calc(50% - min(35vh,22.1vw));right:calc(50% - min(33.2vw,64.66vh));transform:translateY(-50%);
+    #full{position:absolute;top:calc(50% - min(33vh,20.84vw));right:calc(50% - min(33.2vw,64.66vh));transform:translateY(-50%);
       width:min(4.6vw,7vh);aspect-ratio:1;border:2px solid #e9b765;border-radius:50%;background:linear-gradient(#093a3c,#020709);color:#ffe2a0;cursor:pointer;display:grid;place-items:center;padding:0}
     #full:hover{color:white;box-shadow:0 0 14px #ffca72}
     #full svg{width:52%}
-    canvas{display:block;outline:0;width:100%;height:100%;touch-action:none}
+    canvas{position:absolute;inset:0;display:block;outline:0;width:100%;height:100%;touch-action:none}
     #loading{position:absolute;inset:0;align-content:center;gap:clamp(12px,3vh,32px);
       background:radial-gradient(ellipse at 50% 25%,#164747,#06191d 60%,#060512)}
     #loading[hidden]{display:none}

@@ -24,32 +24,34 @@ Open [the local game](http://127.0.0.1:8080/) in a WebGL 2 browser. Stop the ser
 | Preview a win | Preview Win in the payout panel | |
 | Toggle test mode | Test Mode or Normal Play in the payout panel, or click the red test badge to exit | T while idle |
 | Close payouts | Close button | I or Escape |
+| Spin to Win in test mode | Spin to Win | W |
+| Toggle browser fullscreen | Expand icon beside the cabinet selector | F |
 | Change cabinet | Classic or Theatre button | Tab |
 | Toggle audio | Speaker button | M |
 | Refill when empty | Free refill button | Enter |
 
 ## How a spin pays
 
-Each session starts with 1,000 credits. Choose 10, 50 or 100 credits per spin. The stake is deducted once when a spin starts. A match adds the **full award** below after the last drum settles. Two matching symbols pay zero. The partially visible rows on Classic are decorative.
+Each session starts with 1,000 credits. Choose 10, 50, 100, 250 or 500 credits per spin. The stake is deducted once when a spin starts. A match adds the **full award** below after the last drum settles. Two matching symbols pay zero. The partially visible rows on Classic are decorative.
 
-| Centre line | Multiplier | Bet 10 | Bet 50 | Bet 100 |
-| --- | ---: | ---: | ---: | ---: |
-| Three cherries | 5× | 50 | 250 | 500 |
-| Three bells | 10× | 100 | 500 | 1,000 |
-| Three BAR symbols | 15× | 150 | 750 | 1,500 |
-| Three sevens | 30× | 300 | 1,500 | 3,000 |
+| Centre line | Multiplier | Bet 10 | Bet 50 | Bet 100 | Bet 250 | Bet 500 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Three cherries | 5× | 50 | 250 | 500 | 1,250 | 2,500 |
+| Three bells | 10× | 100 | 500 | 1,000 | 2,500 | 5,000 |
+| Three BAR symbols | 15× | 150 | 750 | 1,500 | 3,750 | 7,500 |
+| Three sevens | 30× | 300 | 1,500 | 3,000 | 7,500 | 15,000 |
 
 For example, a 10-credit spin with three cherries takes the balance from 1,000 to 990, then to 1,040. See the [cherry celebration](Docs/Cherries.png) in Preview Win. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
 
-The board below the machine shows three matching symbols and the award for the current stake. It updates when you switch the bet or cabinet and highlights the winning combination during the count-up.
+The board above the machine shows three matching symbols and the award for the current stake. It updates when you switch the bet or cabinet and highlights the winning combination during the count-up.
 
 ### Normal play and testing
 
 - **Normal play** gives each spin a 1 in 6 chance of a match. The draw is independent of the bet, balance and previous results. A run of losses is possible.
-- **[Test mode](http://127.0.0.1:8080/?test=1)** gives each spin an 80% match chance so you can review repeated celebrations. The red badge identifies test play. Toggle with T to switch between two independent balances and bets. Reloading starts fresh.
+- **[Test mode](http://127.0.0.1:8080/?test=1)** runs a repeating sequence of two losses and one win. The red badge counts down to the next match. Use **Spin to Win** for an immediate guaranteed match at the current bet without advancing that countdown. Both actions use the separate test wallet. Toggle with T to switch between two independent balances and bets. Reloading starts fresh.
 - **Preview Win** always shows three cherries. It restores the previous line and message without charging a stake or awarding credits.
 
-Both modes draw a complete line before the drums start. Among wins, 60% are cherries, 25% bells, 10% BARs and 5% sevens. Each of the 60 nonmatching combinations is equally likely on a loss. This intentionally generous virtual-credit demo has a mean gross award of 1.42 times the stake in normal play and 6.8 times the stake in test mode.
+Both modes draw a complete line before the drums start. Among wins, 60% are cherries, 25% bells, 10% BARs and 5% sevens. Each of the 60 nonmatching combinations is equally likely on a loss. Normal play averages about 1.42 times the stake in gross awards. Only the testing session accepts forced wins.
 
 ## Open or rebuild in Unity
 
@@ -60,13 +62,15 @@ Both modes draw a complete line before the drums start. Among wins, 60% are cher
 
 ## Design and implementation
 
+The WebGL canvas uses the full browser viewport. The stage expands to fit common landscape ratios and preserves the controls on portrait and ultrawide displays. A curved mesh confines pointer feedback to the red Spin button inside its brass surround.
+
 The centre line stays readable through the spin. The drums pull back, accelerate, run at speed and brake in sequence. Stops are 0.7 seconds apart with synchronized sound. When three symbols match, each drum pulses in turn. A 5.6-second fanfare accompanies four lighting patterns, moving spotlights, fireworks and two waves of coins. The amount counts up during the middle of the sequence and locks on the final chord.
 
 - [SlotSession](Assets/Scripts/Core/SlotSession.cs) owns credit transactions. A single immutable [Spin](Assets/Scripts/Core/Spin.cs) holds the three stops, stake and payout. Only the pending receipt can settle.
 - [GameController](Assets/Scripts/GameController.cs) gates input during motion and reward playback. Changing cabinets preserves the displayed line and the session.
 - [ReelView](Assets/Scripts/Presentation/ReelView.cs) recycles five masked cells per reel. The stop distance is an integer number of symbol pitches. The [timing asset](Assets/Animations/Mechanical.asset) controls acceleration, braking, stagger and rebound. Elapsed time determines position, so frame drops cannot accumulate a landing error.
-- The [drum shader](Assets/UI/Materials/Drum.shader) samples along the direction of motion. Classic retains crisp pixel art. The theatre adds a glass reflection and softens magnified edges. A moving highlight crosses each winning symbol.
-- [PayoutBoard](Assets/Scripts/Presentation/PayoutBoard.cs) uses the current reel sprites and the same multipliers as the spin receipt. [CelebrationGraphic](Assets/Scripts/Presentation/CelebrationGraphic.cs) draws the extra lamps, beams, sparks and foil in one UI mesh. The [lighting shader](Assets/UI/Materials/Footlights.shader) shapes the halos and streaks. The mesh and sign switch off between wins.
+- The [drum shader](Assets/UI/Materials/Drum.shader) samples along the direction of motion. [ReelGlyph](Assets/Scripts/Presentation/ReelGlyph.cs) projects horizontal bands of artwork onto the curved drum surface, compressing the edges and shading them by depth. Classic retains the supplied pixel art. The theatre adds a glass reflection and softens magnified edges. A moving highlight crosses each winning symbol.
+- [PayoutBoard](Assets/Scripts/Presentation/PayoutBoard.cs) uses the current reel sprites and the same multipliers as the spin receipt. [CelebrationGraphic](Assets/Scripts/Presentation/CelebrationGraphic.cs) animates dust inside the two overhead beams, dims the painted marquee bulbs in sequence and draws win effects in a separate mesh. The [lighting shader](Assets/UI/Materials/Footlights.shader) shapes the halos and streaks. The celebration mesh and sign switch off between wins.
 - [EditMode tests](Assets/Tests/Editor) cover every line at each stake, duplicate input and settlement, depleted balances, frame skips and the final sprite and alignment of both sets of reel prefabs.
 
 ## Assets and extras
