@@ -46,7 +46,7 @@ namespace LuckyTrio
             float now = Time.unscaledTime;
             float elapsed = now - pressTime;
             float reward = now - winTime;
-            bool winning = reward < 1.3f;
+            bool winning = reward < 3.02f;
             float frequency = winning ? 15 : rolling ? 9 : 2.4f;
             lightPhase = Mathf.Repeat(lightPhase + Time.unscaledDeltaTime * frequency, 2 * Mathf.PI);
             for (int i = 0; i < lamps.Length; i++)
@@ -71,7 +71,8 @@ namespace LuckyTrio
             for (int i = 0; i < impacts.Length; i++)
             {
                 float falloff = Mathf.Clamp01(1 - (now - lastImpact[i]) / 0.22f);
-                float celebration = winning ? 0.46f * Mathf.Abs(Mathf.Sin(10 * reward - 0.5f * i)) * (1 - reward / 1.3f) : 0;
+                float reveal = Mathf.Clamp01((reward - i * 0.51f) / 1.02f);
+                float celebration = winning ? 0.48f * Mathf.Sin(Mathf.PI * reveal) : 0;
                 Alpha(impacts[i], 0.52f * falloff * falloff + celebration);
             }
 
@@ -94,7 +95,7 @@ namespace LuckyTrio
             {
                 // Even if a tab was suspended, run the final cleanup pass once.
                 AnimateCoins(reward);
-                if (reward >= 1.3f) coinsInFlight = false;
+                if (reward >= 3.02f) coinsInFlight = false;
             }
         }
 
@@ -105,7 +106,7 @@ namespace LuckyTrio
             for (int i = 0; i < coins.Length; i++)
             {
                 Image coin = coins[i];
-                float t = (seconds - i * 0.024f) / 0.84f;
+                float t = (seconds - 1.23f - i * 0.038f) / 1.13f;
                 bool visible = t > 0 && t < 1;
                 if (coin.gameObject.activeSelf != visible) coin.gameObject.SetActive(visible);
                 if (!visible) continue;

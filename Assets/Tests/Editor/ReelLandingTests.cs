@@ -36,7 +36,9 @@ namespace LuckyTrio.Tests
                     Assert.IsTrue(view.Stopped);
                     Assert.AreEqual(1, impacts);
                     Assert.AreEqual((Symbol)target, view.Center);
-                    Assert.AreEqual("slot-symbol" + (target + 1), visible.sprite.name);
+                    string[] theatre = { "Seven", "Cherries", "Bell", "Bars" };
+                    string sprite = prefabName == "Theatre reel" ? theatre[target] : "slot-symbol" + (target + 1);
+                    Assert.AreEqual(sprite, visible.sprite.name);
                     Assert.AreEqual(Vector2.zero, visible.rectTransform.anchoredPosition);
                     Assert.AreEqual(visible.rectTransform.sizeDelta.x, visible.rectTransform.sizeDelta.y);
                     Assert.AreEqual(visible.rectTransform.rect.width, visible.rectTransform.rect.height);

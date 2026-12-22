@@ -40,7 +40,6 @@ Shader "Lucky Trio/Drum"
             struct Vertex { float4 vertex : POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; float2 speed : TEXCOORD1; };
             struct Interpolated { float4 vertex : SV_POSITION; fixed4 color : COLOR; float4 uv : TEXCOORD0; float2 canvas : TEXCOORD1; };
             sampler2D _MainTex;
-            float4 _MainTex_TexelSize;
             half _Enamel;
             float4 _ClipRect;
             Interpolated vert(Vertex v)
@@ -73,16 +72,7 @@ Shader "Lucky Trio/Drum"
                 }
                 else if (_Enamel > 0.5)
                 {
-                    // The same sprites are magnified in the theatre. Smooth their
-                    // edges locally, leaving the Classic pixel art point-sampled.
-                    float2 pixel = uv * _MainTex_TexelSize.zw - 0.5;
-                    float2 fraction = frac(pixel);
-                    float2 origin = (floor(pixel) + 0.5) * _MainTex_TexelSize.xy;
-                    float2 dx = float2(_MainTex_TexelSize.x, 0);
-                    float2 up = float2(0, _MainTex_TexelSize.y);
-                    half4 lower = lerp(tap(origin), tap(origin+dx), fraction.x);
-                    half4 upper = lerp(tap(origin+up), tap(origin+up+dx), fraction.x);
-                    c = lerp(lower, upper, fraction.y);
+                    // Theatre sprites use their imported bilinear filtering.
 
                     float arc = uv.y - 0.24 * (uv.x-0.5) * (uv.x-0.5);
                     half gloss = smoothstep(0.54, 0.57, arc) * (1.0-smoothstep(0.57,0.88,arc));

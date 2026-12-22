@@ -8,20 +8,24 @@ namespace LuckyTrio
     public sealed class GameController : MonoBehaviour
     {
         private enum Phase { Ready, Spinning, Reward, Rules, Depleted }
-        private const float RewardDuration = 1.32f;
+        private const float RewardDuration = 3.1f;
 
         [SerializeField] private CabinetView theatre, classic;
         [SerializeField] private CabinetAudio sound;
-        [SerializeField] private Button switchSkin, help, mute, close, refill;
+        [SerializeField] private Button switchSkin, help, mute, close, refill, previewWin;
         [SerializeField] private Text switchLabel;
         [SerializeField] private GameObject muteSlash;
         [SerializeField] private CanvasGroup rules, outOfCredits;
         [SerializeField] private Text[] prizeLabels;
+        [SerializeField] private Image[] prizeIcons;
 
         private SlotSession game;
         private CabinetView view;
         private Phase phase;
         private Spin spin;
+        private bool preview;
+        private Symbol[] previousLine;
+        private string previousMessage;
         private float started;
         private float panelOpened;
 
@@ -34,6 +38,7 @@ namespace LuckyTrio
             switchSkin.onClick.AddListener(SwitchSkin);
             help.onClick.AddListener(OpenRules);
             close.onClick.AddListener(CloseRules);
+            previewWin.onClick.AddListener(PreviewWin);
             refill.onClick.AddListener(Refill);
             mute.onClick.AddListener(ToggleSound);
             rules.gameObject.SetActive(false);
@@ -71,9 +76,12 @@ namespace LuckyTrio
             {
                 float elapsed = Time.unscaledTime - started;
                 view.Pulse(elapsed);
-                float progress = Mathf.SmoothStep(0, 1, (elapsed - 0.28f) / 0.98f);
-                view.SetCredits(game.Credits - spin.Payout + Mathf.RoundToInt(spin.Payout * progress));
-                if (elapsed >= RewardDuration) Ready();
+                if (!preview)
+                {
+                    float progress = Mathf.SmoothStep(0, 1, (elapsed - 1.3f) / 1.65f);
+                    view.SetCredits(game.Credits - spin.Payout + Mathf.RoundToInt(spin.Payout * progress));
+                }
+                if (elapsed >= RewardDuration) FinishReward();
             }
             else
             {
@@ -90,11 +98,28 @@ namespace LuckyTrio
         private void Play()
         {
             if (phase != Phase.Ready || !game.TryBegin(out spin)) return;
+            BeginSpin();
+        }
+
+        private void PreviewWin()
+        {
+            if (phase != Phase.Rules) return;
+            previousLine = new[] { view.Center(0), view.Center(1), view.Center(2) };
+            previousMessage = view.Message;
+            rules.gameObject.SetActive(false);
+            preview = true;
+            // Practice uses the same animation and a fixed line, outside the credit session.
+            spin = new Spin(0, Symbol.Cherries, Symbol.Cherries, Symbol.Cherries);
+            BeginSpin();
+        }
+
+        private void BeginSpin()
+        {
             phase = Phase.Spinning;
             started = Time.unscaledTime;
             SetNavigation(false);
             view.SetCredits(game.Credits);
-            view.Begin(spin);
+            view.Begin(spin, preview);
             sound.StartReels();
         }
 
@@ -104,20 +129,42 @@ namespace LuckyTrio
             // payout from a sprite name or a floating-point transform.
             for (int i = 0; i < 3; i++)
                 Debug.Assert(view.Center(i) == spin[i], "Reel stopped off its target");
+            if (preview)
+            {
+                view.Finish(0, true);
+                BeginReward();
+                return;
+            }
             if (!game.Settle(spin)) return;
             view.Finish(spin.Payout);
             view.SetBet(game.Bet);
             if (spin.Payout > 0)
             {
-                sound.Celebrate();
-                phase = Phase.Reward;
-                started = Time.unscaledTime;
+                BeginReward();
             }
             else if (game.Empty)
             {
                 OpenPanel(outOfCredits, Phase.Depleted);
             }
             else Ready();
+        }
+
+        private void BeginReward()
+        {
+            sound.Celebrate();
+            phase = Phase.Reward;
+            started = Time.unscaledTime;
+        }
+
+        private void FinishReward()
+        {
+            if (preview)
+            {
+                view.Display(previousLine[0], previousLine[1], previousLine[2]);
+                view.Show(previousMessage);
+                preview = false;
+            }
+            Ready();
         }
 
         private void Ready()
@@ -183,7 +230,10 @@ namespace LuckyTrio
             if (phase != Phase.Ready) return;
             sound.Click();
             for (int i = 0; i < prizeLabels.Length; i++)
+            {
                 prizeLabels[i].text = "+" + (game.Bet * Paytable.Multiplier((Symbol)i));
+                prizeIcons[i].sprite = view.ArtFor((Symbol)i);
+            }
             OpenPanel(rules, Phase.Rules);
         }
 

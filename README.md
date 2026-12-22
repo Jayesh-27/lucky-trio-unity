@@ -21,6 +21,7 @@ Open [the local game](http://127.0.0.1:8080/) in a WebGL 2 browser. Stop the ser
 | Spin | Spin button or Classic lever | Space or Enter |
 | Change bet | Left and right arrows beside the bet | Left and right arrows |
 | View payouts | Information button | I |
+| Preview a win | Preview Win in the payout panel | |
 | Close payouts | Close button | I or Escape |
 | Change cabinet | Classic or Theatre button | Tab |
 | Toggle audio | Speaker button | M |
@@ -39,7 +40,7 @@ Each session starts with 1,000 credits. Choose 10, 50 or 100 credits per spin. T
 
 In the [recorded cherry win](Docs/Cherries.png), the balance started at 1,090. A 10-credit bet took it to 1,080, then the 50-credit award brought it to 1,130. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
 
-Each reel independently draws one of four equally likely symbols. Four of 64 possible lines win, so the match probability is 1 in 16. There are no forced wins or changes in odds after a losing streak.
+Each reel independently draws from the same 24-stop virtual strip with 10 cherries, 5 bells, 5 sevens and 4 BAR symbols. The probability of a three-symbol match is about 9.5% per spin. Preview Win plays a demonstration with three cherries, then returns to the previous result and balance.
 
 ## Open or rebuild in Unity
 
@@ -50,7 +51,7 @@ Each reel independently draws one of four equally likely symbols. Four of 64 pos
 
 ## Design and implementation
 
-The centre line stays readable through the spin. The drums pull back, accelerate, run at speed and brake in sequence. Each has a brief settling motion and a synchronized stop sound. The LED display reports the outcome, with a coin animation and a credit count-up on wins.
+The centre line stays readable through the spin. The drums pull back, accelerate, run at speed and brake in sequence. Stops are 0.7 seconds apart with synchronized sound. On a win, a highlight crosses the three symbols in order, followed by coins and a credit count-up.
 
 - [SlotSession](Assets/Scripts/Core/SlotSession.cs) owns credit transactions. A single immutable [Spin](Assets/Scripts/Core/Spin.cs) holds the three stops, stake and payout. Only the pending receipt can settle.
 - [GameController](Assets/Scripts/GameController.cs) gates input during motion and reward playback. Changing cabinets preserves the displayed line and the session.
@@ -60,6 +61,6 @@ The centre line stays readable through the spin. The drums pull back, accelerate
 
 ## Assets and extras
 
-The [supplied pack](Assets/Art/Underpin) provides the four reel symbols, Classic cabinet and lever, gradient backdrop, counter panels and controls. The reference GIF informed Classic's stacked reel layout and stake options. Midnight Premiere adds an AI-generated Art Deco cabinet with live Unity controls and the same supplied symbols. Additional features include a live paytable, keyboard controls, mute, a free virtual refill, marquee lights, pooled reward coins and original synthesized sound cues.
+The [supplied pack](Assets/Art/Underpin) provides the four reel symbols, Classic cabinet and lever, gradient backdrop, counter panels and controls. The reference GIF informed Classic's stacked reel layout and stake options. Midnight Premiere adds an AI-generated Art Deco cabinet and high-resolution enamel versions of the four symbols. The payout panel follows the active cabinet artwork. Additional features include a live paytable, keyboard controls, mute, a free virtual refill, marquee lights, pooled reward coins and original synthesized sound cues.
 
 The project was developed with AI assistance. The supplied art is included for assignment review. No separate licence for reusing that artwork is granted here.

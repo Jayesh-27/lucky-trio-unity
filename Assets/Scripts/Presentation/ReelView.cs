@@ -16,6 +16,7 @@ namespace LuckyTrio
         private int travel;
         private bool struck;
         public Symbol Center { get; private set; }
+        public Sprite ArtFor(Symbol symbol) => symbols[(int)symbol];
         public bool Stopped { get; private set; }
 
         public void Display(int index, Symbol initial)
@@ -32,7 +33,7 @@ namespace LuckyTrio
         public void StartSpin(Symbol target)
         {
             origin = (int)Center;
-            int minimum = 7 + order * 3;
+            int minimum = 12 + order * 7;
             travel = minimum + Mod4((int)target - origin - minimum);
             Stopped = false;
             struck = false;

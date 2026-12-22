@@ -4668,7 +4668,7 @@ PrefabInstance:
     - target: {fileID: 175673936008046233, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 4e6447b6b52a6eb4ca6b08ee2ee35a8b, type: 3}
+      objectReference: {fileID: 21300000, guid: 380ace5711bc1404c8014c5febbf791c, type: 3}
     - target: {fileID: 4799669771332781547, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Name
       value: Right reel
@@ -4676,7 +4676,7 @@ PrefabInstance:
     - target: {fileID: 4888935073734302928, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ae8b269ce3e2ea44697abdda9c044c5f, type: 3}
+      objectReference: {fileID: 21300000, guid: 6343daf153abf9048b70bef537e66d32, type: 3}
     - target: {fileID: 5841854364074555070, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4760,15 +4760,15 @@ PrefabInstance:
     - target: {fileID: 7686338560538575814, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 4d5e48071c093c84abd41207b36ff38c, type: 3}
+      objectReference: {fileID: 21300000, guid: 2be48ca4322bbac4db8d110ea887b0c0, type: 3}
     - target: {fileID: 8540281782376585274, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ae5f5847344f8074ba46dccfac9135eb, type: 3}
+      objectReference: {fileID: 21300000, guid: aeb5234edbb488a4897eda4e4d8232e8, type: 3}
     - target: {fileID: 8645964683354106401, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 4d5e48071c093c84abd41207b36ff38c, type: 3}
+      objectReference: {fileID: 21300000, guid: 2be48ca4322bbac4db8d110ea887b0c0, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4914,7 +4914,7 @@ PrefabInstance:
     - target: {fileID: 175673936008046233, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ae8b269ce3e2ea44697abdda9c044c5f, type: 3}
+      objectReference: {fileID: 21300000, guid: 6343daf153abf9048b70bef537e66d32, type: 3}
     - target: {fileID: 4799669771332781547, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Name
       value: Centre reel
@@ -4922,7 +4922,7 @@ PrefabInstance:
     - target: {fileID: 4888935073734302928, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 4e6447b6b52a6eb4ca6b08ee2ee35a8b, type: 3}
+      objectReference: {fileID: 21300000, guid: 380ace5711bc1404c8014c5febbf791c, type: 3}
     - target: {fileID: 5841854364074555070, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -5006,15 +5006,15 @@ PrefabInstance:
     - target: {fileID: 7686338560538575814, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ae5f5847344f8074ba46dccfac9135eb, type: 3}
+      objectReference: {fileID: 21300000, guid: aeb5234edbb488a4897eda4e4d8232e8, type: 3}
     - target: {fileID: 8540281782376585274, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 4d5e48071c093c84abd41207b36ff38c, type: 3}
+      objectReference: {fileID: 21300000, guid: 2be48ca4322bbac4db8d110ea887b0c0, type: 3}
     - target: {fileID: 8645964683354106401, guid: 3670fc6f9b1dfeb4a8402cdcbfd5d063, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: ae5f5847344f8074ba46dccfac9135eb, type: 3}
+      objectReference: {fileID: 21300000, guid: aeb5234edbb488a4897eda4e4d8232e8, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

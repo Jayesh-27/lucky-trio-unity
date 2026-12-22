@@ -5,12 +5,12 @@ namespace LuckyTrio
     [CreateAssetMenu(menuName = "Lucky Trio/Reel timing")]
     public sealed class ReelTiming : ScriptableObject
     {
-        [Min(0.01f)] public float windUp = 0.12f;
-        [Min(0.01f)] public float acceleration = 0.23f;
-        [Min(0f)] public float cruise = 0.38f;
-        [Min(0.01f)] public float braking = 0.48f;
-        [Min(0.01f)] public float settle = 0.16f;
-        [Min(0f)] public float stagger = 0.29f;
+        [Min(0.01f)] public float windUp = 0.17f;
+        [Min(0.01f)] public float acceleration = 0.33f;
+        [Min(0f)] public float cruise = 0.65f;
+        [Min(0.01f)] public float braking = 0.72f;
+        [Min(0.01f)] public float settle = 0.21f;
+        [Min(0f)] public float stagger = 0.70f;
         [Range(0f, 0.2f)] public float pullback = 0.065f;
         [Range(0f, 0.2f)] public float overshoot = 0.047f;
 

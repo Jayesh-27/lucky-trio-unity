@@ -16,6 +16,7 @@ namespace LuckyTrio
         private int lastCredits = -1;
 
         public string Message => marquee.Message;
+        public Sprite ArtFor(Symbol symbol) => reels[0].ArtFor(symbol);
         public bool Stopped => reels[0].Stopped && reels[1].Stopped && reels[2].Stopped;
         public Symbol Center(int reel) => reels[reel].Center;
 
@@ -60,10 +61,10 @@ namespace LuckyTrio
         public void SetBet(int amount) => bet.text = amount.ToString(CultureInfo.InvariantCulture);
         public void Show(string message) => marquee.Show(message);
 
-        public void Begin(Spin result)
+        public void Begin(Spin result, bool preview)
         {
             SetControls(false);
-            Show("GOOD LUCK");
+            Show(preview ? "PREVIEW SPIN" : "GOOD LUCK");
             lights.Begin();
             for (int i = 0; i < reels.Length; i++) reels[i].StartSpin(result[i]);
         }
@@ -78,18 +79,18 @@ namespace LuckyTrio
             }
         }
 
-        public void Finish(int award)
+        public void Finish(int award, bool preview = false)
         {
-            bool win = award > 0;
+            bool win = preview || award > 0;
             lights.Finish(win);
-            Show(win ? "WIN +" + award : "NO MATCH");
+            Show(preview ? "PREVIEW WIN" : win ? "WIN +" + award : "NO MATCH");
         }
 
         public void Pulse(float seconds)
         {
             for (int i = 0; i < reels.Length; i++)
             {
-                float t = Mathf.Clamp01((seconds - i * 0.075f) / 0.62f);
+                float t = Mathf.Clamp01((seconds - i * 0.51f) / 1.02f);
                 float sine = Mathf.Sin(t * Mathf.PI);
                 reels[i].Celebrate(0.095f * sine * sine, t < 1 ? t : 0);
             }
