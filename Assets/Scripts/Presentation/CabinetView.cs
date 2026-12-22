@@ -23,6 +23,7 @@ namespace LuckyTrio
 
         public void Bind(Action play, Action<int> adjust)
         {
+            if (spin.targetGraphic is RawImage) spin.gameObject.AddComponent<SpinFace>();
             spin.onClick.AddListener(() => play());
             if (lever != null) lever.onClick.AddListener(() => play());
             decrease.onClick.AddListener(() => adjust(-1));
@@ -92,7 +93,7 @@ namespace LuckyTrio
         {
             if (!preview && counted > 0 && lastCounted != counted)
             {
-                Show("WIN +" + counted);
+                Show("WON +" + counted);
                 lastCounted = counted;
             }
             float settle = Mathf.Clamp01((CabinetLights.ShowDuration - seconds) / 0.4f);

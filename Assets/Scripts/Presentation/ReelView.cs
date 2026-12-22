@@ -74,7 +74,7 @@ namespace LuckyTrio
                 float size = symbolSize * factor * (1 + (step == nearest ? pulse : 0));
                 cell.rectTransform.sizeDelta = new Vector2(size, size * squash);
                 cell.rectTransform.anchoredPosition = new Vector2(0, offset * pitch);
-                cell.SetEffects(Mathf.Clamp01(speed / 13f), step == nearest ? shine : 0);
+                cell.SetEffects(Mathf.Clamp01(speed / 13f), step == nearest ? shine : 0, offset, size / pitch);
                 cell.color = Color.Lerp(Color.white, new Color(0.61f, 0.50f, 0.42f, 0.72f), edge * edge);
             }
         }

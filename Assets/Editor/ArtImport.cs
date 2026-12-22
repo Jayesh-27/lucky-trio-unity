@@ -18,16 +18,16 @@ namespace LuckyTrio.Editor
             importer.spritePixelsPerUnit = 100;
             importer.alphaIsTransparency = true;
             // The same artwork appears at reel size and on the much smaller payout strip.
-            bool enamel = assetPath.StartsWith("Assets/Art/Theatre/Symbols/") ||
+            bool filtered = assetPath.StartsWith("Assets/UI/FX/") || assetPath.StartsWith("Assets/Art/Theatre/Symbols/") ||
                           assetPath == "Assets/Art/Theatre/BigWin.png";
-            importer.mipmapEnabled = enamel;
+            importer.mipmapEnabled = filtered;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.filterMode = assetPath.Contains("/slot-symbol") || assetPath.Contains("/slot-machine")
                 ? FilterMode.Point : FilterMode.Bilinear;
-            if (enamel) importer.filterMode = FilterMode.Trilinear;
+            if (filtered) importer.filterMode = FilterMode.Trilinear;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = SpriteMeshType.FullRect;
