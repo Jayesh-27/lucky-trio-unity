@@ -3,50 +3,66 @@ using UnityEngine.UI;
 
 namespace LuckyTrio
 {
-    /// <summary>Wrap the artwork around a cylindrical drum in horizontal strips.</summary>
+    /// <summary>Each strip of the artwork rotates around the same horizontal axle.</summary>
     public sealed class ReelGlyph : Image
     {
-        private const int Bands = 28;
+        private const int Bands = 40;
         private Vector2 effects;
-        private float offset, height;
+        private float centre, arc, radius, perspective;
 
-        public void SetEffects(float blur, float shine, float position, float fraction)
+        public void SetRoll(float offset, float pitch, float windowHeight, float size, float blur, float shine)
         {
             var next = new Vector2(blur, shine);
-            if (effects == next && position == offset && height == fraction) return;
+            // A shorter angular pitch lets Classic show the adjacent symbols.
+            bool stacked = pitch < windowHeight * .75f;
+            float step = stacked ? .68f : 1.82f;
+            float angle = offset * step;
+            float span = step * size / pitch;
+            if (effects == next && centre == angle && arc == span) return;
             effects = next;
-            offset = position;
-            height = fraction;
+            centre = angle;
+            arc = span;
+            perspective = stacked ? .34f : .88f;
+            // The projected silhouette lies just beyond the lip of the window.
+            radius = windowHeight * .535f * Mathf.Sqrt(1 + 2 * perspective);
+            rectTransform.anchoredPosition = new Vector2(0, Project(Mathf.Clamp(centre, -Horizon, Horizon)));
             SetVerticesDirty();
         }
+
+        private float Horizon => Mathf.Acos(perspective / (1 + perspective));
+        private float Scale(float angle) => 1 / (1 + perspective * (1 - Mathf.Cos(angle)));
+        private float Project(float angle) => radius * Mathf.Sin(angle) * Scale(angle);
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            if (!sprite) return;
-            Rect bounds = rectTransform.rect;
+            if (!sprite || arc <= 0) return;
+            float limit = Horizon;
+            float bottom = Mathf.Max(-limit, centre - arc * .5f);
+            float top = Mathf.Min(limit, centre + arc * .5f);
+            if (bottom >= top) return;
+
             var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(sprite);
             var vertex = UIVertex.simpleVert;
             vertex.uv1 = effects;
-            // Project each strip around the payline. Far edges compress vertically
-            // and recede in perspective as they roll into the top and bottom shadows.
-            float bend = height * 1.85f;
-            float centre = Mathf.Clamp(offset * 1.15f, -.65f, .65f);
+            float width = rectTransform.rect.width;
+            float origin = rectTransform.anchoredPosition.y;
             for (int i = 0; i <= Bands; i++)
             {
-                float t = i / (float)Bands;
-                float angle = centre + (t - .5f) * bend;
+                // Clip at the tangent rather than folding the back of the drum forward.
+                float angle = Mathf.Lerp(bottom, top, i / (float)Bands);
+                float t = (angle - centre) / arc + .5f;
+                float y = Project(angle) - origin;
+                float halfWidth = width * .5f * Scale(angle);
                 float depth = 1 - Mathf.Cos(angle);
-                float y = bend > 0 ? (Mathf.Sin(angle) - Mathf.Sin(centre)) / bend : t - .5f;
-                float halfWidth = bounds.width * .5f * (1 - .25f * depth);
                 Color lit = color;
-                lit.r *= 1 - .38f * depth;
-                lit.g *= 1 - .54f * depth;
-                lit.b *= 1 - .64f * depth;
+                lit.r *= 1 - .58f * depth;
+                lit.g *= 1 - .77f * depth;
+                lit.b *= 1 - .92f * depth;
                 vertex.color = lit;
                 for (int side = 0; side < 2; side++)
                 {
-                    vertex.position = new Vector3(side == 0 ? -halfWidth : halfWidth, bounds.height * y);
+                    vertex.position = new Vector3(side == 0 ? -halfWidth : halfWidth, y);
                     vertex.uv0 = new Vector2(side == 0 ? uv.x : uv.z, Mathf.Lerp(uv.y, uv.w, t));
                     mesh.AddVert(vertex);
                 }

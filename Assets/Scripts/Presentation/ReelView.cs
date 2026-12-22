@@ -33,7 +33,7 @@ namespace LuckyTrio
         public void StartSpin(Symbol target)
         {
             origin = (int)Center;
-            int minimum = 12 + order * 7;
+            int minimum = 8 + order * 4;
             travel = minimum + Mod4((int)target - origin - minimum);
             Stopped = false;
             struck = false;
@@ -67,14 +67,10 @@ namespace LuckyTrio
                 int symbol = Mod4(origin + step);
                 cell.sprite = symbols[symbol];
                 float edge = Mathf.Clamp01(Mathf.Abs(offset) * pitch / RectHeight);
-                // Leave a flat shoulder around the payline. Tiny residual
-                // changes in rect size can otherwise be coalesced by Unity.
-                float squash = edge < 0.012f ? 1f : 1 - edge * edge * 0.34f;
                 float factor = symbol == (int)Symbol.Bars ? 0.87f : 1;
                 float size = symbolSize * factor * (1 + (step == nearest ? pulse : 0));
-                cell.rectTransform.sizeDelta = new Vector2(size, size * squash);
-                cell.rectTransform.anchoredPosition = new Vector2(0, offset * pitch);
-                cell.SetEffects(Mathf.Clamp01(speed / 13f), step == nearest ? shine : 0, offset, size / pitch);
+                cell.rectTransform.sizeDelta = new Vector2(size, size);
+                cell.SetRoll(offset, pitch, RectHeight, size, Mathf.Clamp01(speed / 16f), step == nearest ? shine : 0);
                 cell.color = Color.Lerp(Color.white, new Color(0.61f, 0.50f, 0.42f, 0.72f), edge * edge);
             }
         }
