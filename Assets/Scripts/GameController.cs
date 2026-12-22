@@ -4,11 +4,11 @@ using UnityEngine.UI;
 
 namespace LuckyTrio
 {
-    /// <summary>Coordinates input, reels and settlement. Classic cabinet and virtual-credit session.</summary>
+    /// <summary>Coordinates input, reels and settlement. Coordinates the cabinet and virtual-credit session.</summary>
     public sealed class GameController : MonoBehaviour
     {
         // The fullscreen control lives outside the Unity canvas. Notify it only
-        // when opening or closing a modal, including preview and refill paths.
+        // when opening or closing a modal, including the refill dialog.
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
         private static extern void LuckyTrioSetModal(int open);

@@ -22,6 +22,7 @@ namespace LuckyTrio
 
         public void Bind(Action play, Action<int> adjust)
         {
+            if (spin.targetGraphic is RawImage) spin.gameObject.AddComponent<SpinFace>();
             spin.onClick.AddListener(() => play());
             if (lever != null) lever.onClick.AddListener(() => play());
             decrease.onClick.AddListener(() => adjust(-1));

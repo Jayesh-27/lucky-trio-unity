@@ -9,7 +9,7 @@ namespace LuckyTrio.Tests
     public sealed class CabinetTests
     {
         [Test]
-        public void BoardUsesClassicSymbolsAndAllBets()
+        public void BoardUsesGoldCabinetSymbolsAndAllBets()
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Lucky Trio.unity");
             try
@@ -39,7 +39,7 @@ namespace LuckyTrio.Tests
             }
         }
 
-        [TestCase("Classic")]
+        [TestCase("Midnight Premiere")]
         public void OnlyWinsRaiseTheSignAndLights(string name)
         {
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/" + name + ".prefab");

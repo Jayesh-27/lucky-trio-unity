@@ -7,7 +7,7 @@ namespace LuckyTrio.Tests
 {
     public sealed class ReelLandingTests
     {
-        [TestCase("Classic reel")]
+        [TestCase("Theatre reel")]
         public void EveryTransitionLandsOnTheCorrectSpriteAndPosition(string prefabName)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/" + prefabName + ".prefab");
@@ -30,12 +30,12 @@ namespace LuckyTrio.Tests
                     Assert.AreEqual((Symbol)origin, view.Center);
                     int impacts = 0;
                     // Irregular steps include a long frame and a late final callback.
-                    foreach (float seconds in new[] { 0, .11f, .32f, .73f, 1.05f, 1.38f, 1.63f, 2.01f, 2.78f, 4.25f, 5.1f, 6f })
+                    foreach (float seconds in new[] { 0, .11f, .32f, .73f, 1.05f, 1.38f, 1.63f, 2.01f, 2.78f, 4.25f, 5.1f, 6f, 7.2f })
                         if (view.Advance(seconds)) impacts++;
                     Assert.IsTrue(view.Stopped);
                     Assert.AreEqual(1, impacts);
                     Assert.AreEqual((Symbol)target, view.Center);
-                    string sprite = "slot-symbol" + (target + 1);
+                    string sprite = ((Symbol)target).ToString();
                     Assert.AreEqual(sprite, visible.sprite.name);
                     Assert.AreEqual(Vector2.zero, visible.rectTransform.anchoredPosition);
                     Assert.AreEqual(visible.rectTransform.sizeDelta.x, visible.rectTransform.sizeDelta.y);
