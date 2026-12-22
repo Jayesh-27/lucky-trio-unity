@@ -38,7 +38,7 @@ Each session starts with 1,000 credits. Choose 10, 50 or 100 credits per spin. T
 | Three BAR symbols | 15× | 150 | 750 | 1,500 |
 | Three sevens | 30× | 300 | 1,500 | 3,000 |
 
-In the [recorded cherry win](Docs/Cherries.png), the balance started at 1,090. A 10-credit bet took it to 1,080, then the 50-credit award brought it to 1,130. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
+For example, a 10-credit spin with three cherries takes the balance from 1,000 to 990, then to 1,040. See the [cherry celebration](Docs/Cherries.png) in Preview Win. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
 
 Each reel independently draws from the same 24-stop virtual strip with 10 cherries, 5 bells, 5 sevens and 4 BAR symbols. The probability of a three-symbol match is about 9.5% per spin. Preview Win plays a demonstration with three cherries, then returns to the previous result and balance.
 
@@ -61,6 +61,6 @@ The centre line stays readable through the spin. The drums pull back, accelerate
 
 ## Assets and extras
 
-The [supplied pack](Assets/Art/Underpin) provides the four reel symbols, Classic cabinet and lever, gradient backdrop, counter panels and controls. The reference GIF informed Classic's stacked reel layout and stake options. Midnight Premiere adds an AI-generated Art Deco cabinet and high-resolution enamel versions of the four symbols. The payout panel follows the active cabinet artwork. Additional features include a live paytable, keyboard controls, mute, a free virtual refill, marquee lights, pooled reward coins and original synthesized sound cues.
+The [supplied pack](Assets/Art/Underpin) provides the four reel symbols, Classic cabinet and lever, gradient backdrop, counter panels and controls. The reference GIF informed Classic's stacked reel layout and stake options. Midnight Premiere adds an AI-generated Art Deco cabinet and high-resolution enamel versions of the four symbols. The payout panel follows the active cabinet artwork. The [Theatre sprites](Assets/Art/Theatre/Symbols) were created with built-in image generation. The prompts described each symbol as a straight-on Art Deco theatre pin in glossy lacquer and polished brass, with warm lighting and a transparent background. Additional features include a live paytable, keyboard controls, mute, a free virtual refill, marquee lights, pooled reward coins and original synthesized sound cues.
 
 The project was developed with AI assistance. The supplied art is included for assignment review. No separate licence for reusing that artwork is granted here.
