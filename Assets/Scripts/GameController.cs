@@ -10,6 +10,9 @@ namespace LuckyTrio
         private enum Phase { Ready, Spinning, Reward, Rules, Depleted }
         [SerializeField] private PayoutBoard board;
         [SerializeField] private Button testSwitch, testBadge;
+        private Button winButton;
+        private Text countdown;
+        private RectTransform stage;
         [SerializeField] private Text modeLabel, oddsLabel;
 
         [SerializeField] private CabinetView theatre, classic;
@@ -41,6 +44,20 @@ namespace LuckyTrio
             game = StartInTestMode() ? testing : regular;
             testSwitch.onClick.AddListener(ToggleTest);
             testBadge.onClick.AddListener(ToggleTest);
+            stage = (RectTransform)board.transform.parent;
+            countdown = testBadge.GetComponentInChildren<Text>(true);
+            countdown.fontSize = 26;
+            winButton = Instantiate(testBadge, stage);
+            winButton.name = "Spin for win";
+            winButton.transform.SetSiblingIndex(testBadge.transform.GetSiblingIndex());
+            var winRect = (RectTransform)winButton.transform;
+            winRect.anchoredPosition = new Vector2(1538, -156);
+            winRect.sizeDelta = new Vector2(249, 69);
+            var winLabel = winButton.GetComponentInChildren<Text>(true);
+            winLabel.rectTransform.anchoredPosition = new Vector2(124.5f, -33);
+            winLabel.text = "SPIN TO WIN";
+            winButton.onClick.AddListener(SpinToWin);
+            FitStage();
             theatre.Bind(Play, AdjustBet);
             classic.Bind(Play, AdjustBet);
             switchSkin.onClick.AddListener(SwitchSkin);
@@ -77,20 +94,37 @@ namespace LuckyTrio
         {
             view.Display(Symbol.Cherries, Symbol.Seven, Symbol.Bell);
             testBadge.gameObject.SetActive(game.TestMode);
+            winButton.gameObject.SetActive(game.TestMode);
             modeLabel.text = game.TestMode ? "NORMAL PLAY" : "TEST MODE";
             oddsLabel.text = game.TestMode
-                ? "Test mode   /   80% wins   /   Separate virtual credits"
+                ? "Test mode   /   Every third spin wins   /   Separate credits"
                 : "1 in 6 wins   /   Virtual credits only";
             view.Show(game.TestMode ? "TEST MODE" : "MATCH 3 TO WIN");
             Ready();
         }
 
+        // Expand the cabinet into the spare width of a landscape browser.
+        // Limit stretching on ultrawide displays and keep the full panel visible.
+        private void FitStage()
+        {
+            var canvas = (RectTransform)stage.parent;
+            stage.localScale = new Vector3(Mathf.Clamp(canvas.rect.width / 1672, 1, 1.23f), 1, 1);
+        }
+
+        private void SpinToWin()
+        {
+            if (phase != Phase.Ready || !game.TryTestWin(out spin)) return;
+            BeginSpin();
+        }
+
         private void Update()
         {
+            FitStage();
             if (Input.GetKeyDown(KeyCode.M)) ToggleSound();
             if (phase == Phase.Ready)
             {
                 if (Input.GetKeyDown(KeyCode.T)) ToggleTest();
+                else if (Input.GetKeyDown(KeyCode.W)) SpinToWin();
                 else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Play();
                 else if (Input.GetKeyDown(KeyCode.LeftArrow)) AdjustBet(-1);
                 else if (Input.GetKeyDown(KeyCode.RightArrow)) AdjustBet(1);
@@ -202,6 +236,7 @@ namespace LuckyTrio
         private void Ready()
         {
             phase = Phase.Ready;
+            if (game.TestMode) countdown.text = "TEST  WIN IN " + game.SpinsToWin;
             view.SetCredits(game.Credits);
             view.SetBet(game.Bet);
             board.Refresh(view, game.Bet);
@@ -211,7 +246,7 @@ namespace LuckyTrio
 
         private void SetNavigation(bool enabled)
         {
-            help.interactable = switchSkin.interactable = testBadge.interactable = enabled;
+            help.interactable = switchSkin.interactable = testBadge.interactable = winButton.interactable = enabled;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
