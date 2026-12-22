@@ -31,7 +31,7 @@ namespace LuckyTrio.Tests
                     Assert.AreEqual((Symbol)origin, view.Center);
                     int impacts = 0;
                     // Irregular steps include a long frame and a late final callback.
-                    foreach (float seconds in new[] { 0, .11f, .32f, .73f, 1.05f, 1.38f, 1.63f, 2.01f, 4.25f })
+                    foreach (float seconds in new[] { 0, .11f, .32f, .73f, 1.05f, 1.38f, 1.63f, 2.01f, 2.78f, 4.25f, 5.1f, 6f })
                         if (view.Advance(seconds)) impacts++;
                     Assert.IsTrue(view.Stopped);
                     Assert.AreEqual(1, impacts);

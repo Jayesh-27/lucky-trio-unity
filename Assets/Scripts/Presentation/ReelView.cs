@@ -33,11 +33,12 @@ namespace LuckyTrio
         public void StartSpin(Symbol target)
         {
             origin = (int)Center;
-            int minimum = 8 + order * 4;
+            int minimum = timing.MinimumSteps(order);
             travel = minimum + Mod4((int)target - origin - minimum);
             Stopped = false;
             struck = false;
-            Draw(0, 0);
+            float start = timing.Position(0, order, travel, out float speed);
+            Draw(start, speed);
         }
 
         public bool Advance(float elapsed)

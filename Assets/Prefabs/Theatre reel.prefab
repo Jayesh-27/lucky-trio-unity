@@ -354,7 +354,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9b8611a77253d34fa442e0cf2fd202b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LuckyTrio::LuckyTrio.ReelView
-  timing: {fileID: 11400000, guid: 718722d44fd20ed4aae5cfc440f5cafe, type: 2}
+  timing: {fileID: 11400000, guid: f076a3154023463a9ffbdbc78226b002, type: 2}
   symbols:
   - {fileID: 21300000, guid: 2be48ca4322bbac4db8d110ea887b0c0, type: 3}
   - {fileID: 21300000, guid: 6343daf153abf9048b70bef537e66d32, type: 3}

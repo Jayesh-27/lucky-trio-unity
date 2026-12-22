@@ -5,14 +5,25 @@ namespace LuckyTrio
     [CreateAssetMenu(menuName = "Lucky Trio/Reel timing")]
     public sealed class ReelTiming : ScriptableObject
     {
-        [Min(0.01f)] public float windUp = 0.17f;
-        [Min(0.01f)] public float acceleration = 0.33f;
+        [Min(0f)] public float windUp = 0.17f;
+        [Min(0f)] public float acceleration = 0.33f;
         [Min(0f)] public float cruise = 0.65f;
         [Min(0.01f)] public float braking = 0.72f;
         [Min(0.01f)] public float settle = 0.21f;
         [Min(0f)] public float stagger = 0.70f;
         [Range(0f, 0.2f)] public float pullback = 0.065f;
         [Range(0f, 0.2f)] public float overshoot = 0.047f;
+
+        [Min(0)] public float symbolsPerSecond;
+
+        // The extra distance covered by later reels keeps all three at the same
+        // cruising speed. Aligning the stop can add up to three more symbols.
+        public int MinimumSteps(int reel)
+        {
+            if (symbolsPerSecond <= 0) return 8 + reel * 4;
+            float effectiveTime = cruise + reel * stagger + .5f * (acceleration + braking);
+            return Mathf.RoundToInt(symbolsPerSecond * effectiveTime);
+        }
 
         public float Impact(int reel) => windUp + acceleration + cruise + stagger * reel + braking;
         public float Duration(int reel) => Impact(reel) + settle;
@@ -22,7 +33,7 @@ namespace LuckyTrio
         public float Position(float time, int reel, int steps, out float speed)
         {
             speed = 0;
-            if (time <= 0) return 0;
+            if (time < 0) return 0;
             if (time < windUp) return -pullback * Mathf.SmoothStep(0, 1, time / windUp);
             float after = time - Impact(reel);
             if (after >= settle) return steps;
