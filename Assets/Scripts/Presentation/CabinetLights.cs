@@ -20,10 +20,19 @@ namespace LuckyTrio
         private bool rolling;
         private bool hovering;
         private float lightPhase;
+        private CelebrationGraphic house;
 
         private void Awake()
         {
             show.Configure(lever != null, lamps);
+            if (lever == null)
+            {
+                house = Instantiate(show, show.transform.parent, false);
+                house.name = "Marquee and dust";
+                house.transform.SetSiblingIndex(show.transform.GetSiblingIndex());
+                house.Configure(false, lamps);
+                house.gameObject.SetActive(true);
+            }
             EndShow();
         }
 
@@ -58,13 +67,14 @@ namespace LuckyTrio
             float elapsed = now - pressTime;
             float reward = now - winTime;
             bool winning = reward < ShowDuration;
-            float frequency = winning ? 15 : rolling ? 9 : 2.4f;
+            float frequency = winning ? 15 : rolling ? 12 : 3.4f;
             lightPhase = Mathf.Repeat(lightPhase + Time.unscaledDeltaTime * frequency, 2 * Mathf.PI);
+            if (house != null) house.SetAmbient(now, lightPhase);
             for (int i = 0; i < lamps.Length; i++)
             {
                 float phase = lightPhase - i * 0.89f;
                 float intensity = Mathf.Pow(0.5f + 0.5f * Mathf.Cos(phase), 3);
-                Alpha(lamps[i], intensity * (winning ? 1 : rolling ? 0.86f : 0.58f));
+                Alpha(lamps[i], lever != null ? 0 : intensity * (winning || rolling ? 1 : 0.72f));
             }
 
             for (int i = 0; i < glints.Length; i++)
@@ -90,8 +100,8 @@ namespace LuckyTrio
             float breath = 0.5f + 0.5f * Mathf.Sin(now * 3);
             Alpha(spinGlow, rolling ? 0 : hovering ? 0.56f : 0.12f + 0.15f * breath);
             float push = elapsed < 0.18f ? Mathf.Sin(Mathf.PI * elapsed / 0.18f) : 0;
-            float lift = !rolling && hovering ? 0.028f : 0;
-            spinSurface.localScale = Vector3.one * (1 + lift - 0.035f * push);
+            float lift = !rolling && hovering ? 0.012f : 0;
+            spinSurface.localScale = Vector3.one * (1 + lift - 0.025f * push);
             if (lever != null)
             {
                 float pull = Mathf.SmoothStep(0, 1, elapsed / 0.25f) - Mathf.SmoothStep(0, 1, (elapsed - 0.3f) / 0.4f);

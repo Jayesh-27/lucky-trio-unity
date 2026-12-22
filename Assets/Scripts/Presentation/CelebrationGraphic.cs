@@ -10,7 +10,7 @@ namespace LuckyTrio
     /// </summary>
     public sealed class CelebrationGraphic : MaskableGraphic
     {
-        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star, Shade }
+        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star, Shade, Lens }
 
         private static readonly Color Gold = new Color(1, 0.68f, 0.07f);
         private static readonly Color Ice = new Color(0.05f, 0.98f, 1);
@@ -21,6 +21,8 @@ namespace LuckyTrio
 
         private bool classic;
         private float time;
+        private bool ambient;
+        private float phase;
         private float envelope;
         private VertexHelper mesh;
         private Vector2[] arch;
@@ -36,6 +38,15 @@ namespace LuckyTrio
             }
         }
 
+        public void SetAmbient(float seconds, float chasePhase)
+        {
+            ambient = true;
+            phase = chasePhase;
+            time = seconds;
+            envelope = 1;
+            SetVerticesDirty();
+        }
+
         public void RenderAt(float seconds)
         {
             time = seconds;
@@ -48,6 +59,12 @@ namespace LuckyTrio
             vertices.Clear();
             if (arch == null || envelope <= 0) return;
             mesh = vertices;
+            if (ambient)
+            {
+                HouseLights();
+                mesh = null;
+                return;
+            }
             StageLighting();
             ReelAccents();
             ChaseLights();
@@ -70,14 +87,13 @@ namespace LuckyTrio
             {
                 float edge = 836 + side * 836;
                 Quad(new Vector2(edge, 412), 810, 1030, shade, classic ? 0.34f : 0.75f, Shape.Glow);
-                Vector2 source = new Vector2(836 + side * (classic ? 440 : 654), 740);
-                for (int j = 0; j < 3; j++)
+                if (!classic)
                 {
-                    float sweep = 0.5f + 0.5f * Sin(3.1f * time + j * 0.7f);
-                    Vector2 end = new Vector2(836 + side * (760 - 820 * sweep - 140 * j), -160);
-                    Beam(source, end, 11, 195, j == 1 ? Ice : Gold, 0.44f);
+                    // Beam origins coincide with the two overhead lights in the artwork.
+                    var source = new Vector2(836 + side * 563, -20);
+                    var target = new Vector2(836 + side * (478 + 204 * Sin(time * 3)), 730);
+                    Beam(source, target, 46, 263, Gold, 0.47f);
                 }
-                Quad(source, 210, 210, Gold, 0.83f, Shape.Glow);
             }
 
             var origin = new Vector2(836, 152);
@@ -113,48 +129,40 @@ namespace LuckyTrio
                     var pos = center + Direction(a) * radius * 0.88f;
                     Quad(pos, size, size, Cream, 0.97f, Shape.Star, time + i);
                 }
-                // A pair of moving dashes meet at each corner of the reel.
-                for (int k = 0; k < 4; k++)
-                {
-                    var axis = Direction(k * PI * 0.5f);
-                    var cross = new Vector2(-axis.y, axis.x);
-                    Vector2 start = center - axis * radius - cross * radius;
-                    Vector2 end = start + axis * (radius * 2);
-                    Beam(start, end, 5, 5, Gold, 0.84f);
-                    Vector2 dash = Vector2.Lerp(start, end, Repeat(age * 1.5f, 1));
-                    Beam(dash, dash - axis * (radius * 0.54f), 11, 4, Cream, 0.98f);
-                    Quad(dash, 55, 55, Gold, 0.9f, Shape.Bulb);
-                }
+            }
+        }
+
+        private void HouseLights()
+        {
+            // Marquee lamps are baked bright in the cabinet texture. Shade each
+            // glass lens first, then let the moving peaks reveal the original white.
+            for (int i = 0; i < arch.Length; i++)
+            {
+                float energy = Pow(Wave(phase - i * 0.89f), 3);
+                Quad(arch[i], 26, 26, new Color(.29f,.10f,.025f), .88f * (1 - energy), Shape.Lens);
+                Quad(arch[i], 74, 74, Cream, energy * .76f, Shape.Glow);
+            }
+
+            for (int i = 0; i < 118; i++)
+            {
+                float u = Repeat(Random01(i) + time * (.075f + .12f * Random01(234 + i)), 1);
+                float x = 273 - 15 * u + (Random01(i + 10) - .5f) * (49 + 57 * u);
+                x += Sin(time * 1.4f + i) * 6;
+                if (i % 2 == 1) x = 1672 - x;
+                var center = new Vector2(x, 149 * u);
+                float size = 3 + 8 * Random01(i + 477);
+                float alpha = Sin(PI * u) * (.3f + .7f * Wave(i + time * 3));
+                Quad(center, size, size, Cream, alpha, Shape.Glow);
+                Quad(center, size * .29f, size * .29f, Cream, alpha, Shape.Lens);
             }
         }
 
         private void ChaseLights()
         {
+            // Classic has a printed arch, without discrete LED sockets.
+            if (classic) return;
             for (int i = 0; i < arch.Length; i++)
-            {
-                float p = i / (arch.Length - 1f);
-                Lamp(arch[i], p, i, classic ? 55 : 94);
-            }
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float x = 836 + side * (classic ? 410 : 610);
-                for (int i = 0; i <= 24; i++)
-                {
-                    float u = i / 24f;
-                    float curve = classic ? 0 : Sin(PI * u) * 34;
-                    Lamp(new Vector2(x + side * curve, 766 - 537 * u), u, i, 58);
-                }
-                // The payline and credit readout get their own travelling rows.
-                int count = classic ? 18 : 31;
-                for (int i = 0; i <= count; i++)
-                {
-                    float u = i / (float)count;
-                    float y = classic ? 365 : 249;
-                    float xPos = 836 + side * (i + 0.5f) * (classic ? 15.7f : 16.9f);
-                    Lamp(new Vector2(xPos, y), u, i, 40);
-                    Lamp(new Vector2(xPos, classic ? 686 : 618), u, i, 40);
-                }
-            }
+                Lamp(arch[i], i / (arch.Length - 1f), i, 94);
         }
 
         private void Lamp(Vector2 pos, float u, int index, float size)

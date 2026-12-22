@@ -74,9 +74,13 @@ Shader "Lucky Trio/Footlights"
                     float axis = saturate(1 - abs(p.x*p.y)*55);
                     result.a *= saturate(axis * axis * (1 - r) * 1.7);
                 }
-                else // Fade the shadow behind the sign before it reaches the reels.
+                else if (kind < 6.5) // Fade the shadow behind the sign before it reaches the reels.
                 {
                     result.a *= 1 - smoothstep(0.58, 1.0, abs(p.y));
+                }
+                else
+                {
+                    result.a *= 1 - smoothstep(0.71, 1.0, r);
                 }
                 return result;
             }
