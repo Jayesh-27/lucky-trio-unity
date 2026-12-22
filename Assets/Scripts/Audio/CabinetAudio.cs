@@ -5,7 +5,7 @@ namespace LuckyTrio
     [RequireComponent(typeof(AudioSource))]
     public sealed class CabinetAudio : MonoBehaviour
     {
-        [SerializeField] private AudioClip press, bet, roll, stop, win;
+        [SerializeField] private AudioClip press, bet, roll, stop, win, soundOn;
         private AudioSource speaker;
         public bool Muted => speaker.mute;
 
@@ -19,7 +19,7 @@ namespace LuckyTrio
         public void Toggle()
         {
             speaker.mute = !speaker.mute;
-            if (!Muted) Click();
+            if (!Muted) speaker.PlayOneShot(soundOn, 0.32f);
         }
         public void StartReels()
         {

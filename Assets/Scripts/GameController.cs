@@ -24,7 +24,8 @@ namespace LuckyTrio
         [SerializeField] private PayoutBoard board;
         [SerializeField] private CabinetView view;
         [SerializeField] private CabinetAudio sound;
-        [SerializeField] private Button help, mute, close, refill;
+        [SerializeField] private Button payouts, mute, close, refill;
+        [SerializeField] private Graphic muteGlow;
         [SerializeField] private GameObject muteSlash;
         [SerializeField] private CanvasGroup rules, outOfCredits;
         [SerializeField] private Text[] prizeLabels;
@@ -41,10 +42,14 @@ namespace LuckyTrio
             Application.targetFrameRate = 60;
             game = new SlotSession(new System.Random(System.Guid.NewGuid().GetHashCode()));
             view.Bind(Play, AdjustBet);
-            help.onClick.AddListener(OpenRules);
+            payouts.onClick.AddListener(OpenRules);
             close.onClick.AddListener(CloseRules);
             refill.onClick.AddListener(Refill);
             mute.onClick.AddListener(ToggleSound);
+            muteGlow.canvasRenderer.SetAlpha(0);
+            var hover = mute.gameObject.AddComponent<EventTrigger>();
+            AddSoundHover(hover, EventTriggerType.PointerEnter, 1f);
+            AddSoundHover(hover, EventTriggerType.PointerExit, 0f);
             rules.gameObject.SetActive(false);
             outOfCredits.gameObject.SetActive(false);
             ResetDisplay();
@@ -148,7 +153,7 @@ namespace LuckyTrio
 
         private void SetNavigation(bool enabled)
         {
-            help.interactable = enabled;
+            payouts.interactable = enabled;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
@@ -164,6 +169,13 @@ namespace LuckyTrio
             view.SetBet(game.Bet);
             board.Refresh(view, game.Bet);
             view.Show("BET " + game.Bet);
+        }
+
+        private void AddSoundHover(EventTrigger hover, EventTriggerType type, float alpha)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(_ => muteGlow.CrossFadeAlpha(alpha, .14f, true));
+            hover.triggers.Add(entry);
         }
 
         private void ToggleSound()

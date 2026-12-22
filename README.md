@@ -28,8 +28,8 @@ Open [the local game](http://127.0.0.1:8080/) in a WebGL 2 browser. Stop the ser
 | --- | --- |
 | Spin | Spin button |
 | Change bet | Arrows beside the bet |
-| View rules and payouts | Information button |
-| Toggle fullscreen | Expand or collapse icon in the upper right |
+| View rules and payouts | Payout board |
+| Toggle fullscreen | Expand or collapse icon beside the speaker in the upper left |
 | Toggle audio | Speaker button |
 | Refill credits when empty | Free refill button |
 
