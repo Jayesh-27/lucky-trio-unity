@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace LuckyTrio
 {
@@ -7,19 +8,22 @@ namespace LuckyTrio
     {
         public const int StartingCredits = 1000;
         private static readonly int[] Bets = { 10, 50, 100 };
+        private static readonly (Symbol Left, Symbol Middle, Symbol Right)[] LosingLines = BuildLosingLines();
         private readonly Random random;
         private int betIndex;
         private Spin pending;
 
+        public bool TestMode { get; }
         public int Credits { get; private set; } = StartingCredits;
         public int Bet => Bets[betIndex];
         public bool Busy => pending != null;
         public bool Empty => Credits < Bets[0];
 
         // One PRNG per session. Presentation effects never consume outcome draws.
-        public SlotSession(Random random)
+        public SlotSession(Random random, bool testMode = false)
         {
             this.random = random ?? throw new ArgumentNullException(nameof(random));
+            TestMode = testMode;
         }
 
         public bool ChangeBet(int direction)
@@ -38,20 +42,48 @@ namespace LuckyTrio
             spin = null;
             if (Busy || Credits < Bet) return false;
 
-            spin = new Spin(Bet, Draw(), Draw(), Draw());
+            spin = DrawSpin();
             pending = spin;
             Credits -= spin.Bet;
             return true;
         }
 
-        private Symbol Draw()
+        private Spin DrawSpin()
         {
-            // Each independent draw uses the same virtual strip weights:
-            // 5 sevens, 10 cherries, 5 bells and 4 BAR symbols out of 24.
-            int stop = random.Next(24);
-            if (stop < 5) return Symbol.Seven;
-            if (stop < 15) return Symbol.Cherries;
-            return stop < 20 ? Symbol.Bell : Symbol.Bars;
+            // Match odds stay fixed for the session, regardless of bet or past results.
+            bool match = TestMode ? random.Next(5) != 0 : random.Next(6) == 0;
+            if (match)
+            {
+                Symbol symbol = DrawWinningSymbol();
+                return new Spin(Bet, symbol, symbol, symbol);
+            }
+
+            var line = LosingLines[random.Next(LosingLines.Length)];
+            return new Spin(Bet, line.Left, line.Middle, line.Right);
+        }
+
+        private Symbol DrawWinningSymbol()
+        {
+            // Split 20 equally likely tickets among cherries, bells, BARs and sevens.
+            int ticket = random.Next(20);
+            if (ticket < 12) return Symbol.Cherries;
+            if (ticket < 17) return Symbol.Bell;
+            return ticket < 19 ? Symbol.Bars : Symbol.Seven;
+        }
+
+        private static (Symbol, Symbol, Symbol)[] BuildLosingLines()
+        {
+            // Enumerate once so all 60 nonmatching lines have the same probability.
+            var symbols = (Symbol[])Enum.GetValues(typeof(Symbol));
+            var lines = new List<(Symbol, Symbol, Symbol)>();
+            foreach (Symbol left in symbols)
+            foreach (Symbol middle in symbols)
+            foreach (Symbol right in symbols)
+            {
+                if (left != middle || middle != right)
+                    lines.Add((left, middle, right));
+            }
+            return lines.ToArray();
         }
 
         public bool Settle(Spin finished)

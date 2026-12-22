@@ -9,77 +9,96 @@ namespace LuckyTrio.Tests
         {
             private readonly int[] values;
             private int index;
+            public int FirstBound { get; private set; }
             public Sequence(params int[] values) => this.values = values;
             public override int Next(int maxValue)
             {
-                Assert.AreEqual(24, maxValue);
-                int symbol = values[index++ % values.Length];
-                return StoppingPoints[symbol];
-            }
-
-            private static readonly int[] StoppingPoints = { 0, 5, 15, 20 };
-        }
-
-        private sealed class RawDraws : Random
-        {
-            private readonly int draw;
-            public RawDraws(int draw) => this.draw = draw;
-            public override int Next(int maxValue)
-            {
-                Assert.AreEqual(24, maxValue);
-                return draw;
+                if (index == 0) FirstBound = maxValue;
+                int value = values[index++ % values.Length];
+                Assert.That(value, Is.InRange(0, maxValue - 1));
+                return value;
             }
         }
 
-        [Test]
-        public void EveryLineAtEveryBetHasExactlyOneCorrectSettlement()
+        [TestCase(false, 6, 1)]
+        [TestCase(true, 5, 4)]
+        public void EachModeUsesTheAdvertisedTicketOdds(bool testMode, int ticketCount, int winners)
         {
-            int[] multiples = { 30, 5, 10, 15 };
             int wins = 0;
-            for (int betIndex = 0; betIndex < 3; betIndex++)
-            for (int left = 0; left < 4; left++)
-            for (int mid = 0; mid < 4; mid++)
-            for (int right = 0; right < 4; right++)
+            for (int ticket = 0; ticket < ticketCount; ticket++)
             {
-                var game = new SlotSession(new Sequence(left, mid, right));
-                for (int i = 0; i < betIndex; i++) game.ChangeBet(1);
-                int stake = new[] { 10, 50, 100 }[betIndex];
-                int award = left == mid && mid == right ? stake * multiples[left] : 0;
-                if (award > 0) wins++;
+                var draws = new Sequence(ticket, 0);
+                var game = new SlotSession(draws, testMode);
+                Assert.AreEqual(testMode, game.TestMode);
                 Assert.IsTrue(game.TryBegin(out Spin spin));
-                Assert.AreEqual(stake, spin.Bet);
-                Assert.AreEqual(SlotSession.StartingCredits - stake, game.Credits);
-                Assert.AreEqual((Symbol)left, spin[0]);
-                Assert.AreEqual((Symbol)mid, spin[1]);
-                Assert.AreEqual((Symbol)right, spin[2]);
-                Assert.AreEqual(award, spin.Payout);
-                Assert.IsFalse(game.TryBegin(out _));
-                Assert.IsFalse(game.ChangeBet(-1));
-                Assert.IsFalse(game.Refill());
-                Assert.IsTrue(game.Settle(spin));
-                Assert.IsFalse(game.Settle(spin));
-                Assert.AreEqual(SlotSession.StartingCredits - stake + award, game.Credits);
+                Assert.AreEqual(ticketCount, draws.FirstBound);
+                if (spin.Payout > 0) wins++;
             }
-            Assert.AreEqual(12, wins);
+            Assert.AreEqual(winners, wins);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EveryLineAtEveryBetHasExactlyOneCorrectSettlement(bool testMode)
+        {
+            int[] bets = { 10, 50, 100 };
+            int[] multiples = { 30, 5, 10, 15 };
+            int winTicket = testMode ? 1 : 0;
+            int lossTicket = testMode ? 0 : 1;
+            for (int betIndex = 0; betIndex < bets.Length; betIndex++)
+            {
+                var lines = new bool[4, 4, 4];
+                var winCounts = new int[4];
+                // One pass over the 60 equally likely losses and 20 weighted win tickets.
+                for (int ticket = 0; ticket < 80; ticket++)
+                {
+                    bool win = ticket >= 60;
+                    var draws = win ? new Sequence(winTicket, ticket - 60) : new Sequence(lossTicket, ticket);
+                    var game = new SlotSession(draws, testMode);
+                    for (int i = 0; i < betIndex; i++) game.ChangeBet(1);
+                    int stake = bets[betIndex];
+                    Assert.IsTrue(game.TryBegin(out Spin spin));
+                    int left = (int)spin[0];
+                    int middle = (int)spin[1];
+                    int right = (int)spin[2];
+                    Assert.AreEqual(win, left == middle && middle == right);
+                    lines[left, middle, right] = true;
+                    if (win) winCounts[left]++;
+
+                    int award = win ? stake * multiples[left] : 0;
+                    Assert.AreEqual(stake, spin.Bet);
+                    Assert.AreEqual(SlotSession.StartingCredits - stake, game.Credits);
+                    Assert.AreEqual(award, spin.Payout);
+                    Assert.IsFalse(game.TryBegin(out _));
+                    Assert.IsFalse(game.ChangeBet(-1));
+                    Assert.IsFalse(game.Refill());
+                    Assert.IsTrue(game.Settle(spin));
+                    Assert.IsFalse(game.Settle(spin));
+                    Assert.AreEqual(SlotSession.StartingCredits - stake + award, game.Credits);
+                }
+
+                foreach (bool seen in lines) Assert.IsTrue(seen);
+                CollectionAssert.AreEqual(new[] { 1, 12, 5, 2 }, winCounts);
+            }
         }
 
         [Test]
-        public void VirtualStripHasTheDocumentedWeights()
+        public void TestCreditsStayInTheTestSession()
         {
-            var counts = new int[4];
-            for (int stop = 0; stop < 24; stop++)
-            {
-                var game = new SlotSession(new RawDraws(stop));
-                Assert.IsTrue(game.TryBegin(out Spin spin));
-                counts[(int)spin[0]]++;
-            }
-            CollectionAssert.AreEqual(new[] { 5, 10, 5, 4 }, counts);
+            var live = new SlotSession(new Sequence(1, 0));
+            var test = new SlotSession(new Sequence(1, 19), testMode: true);
+            Assert.IsFalse(live.TestMode);
+            Assert.IsTrue(test.TryBegin(out Spin win));
+            Assert.IsFalse(live.Settle(win));
+            Assert.IsTrue(test.Settle(win));
+            Assert.AreEqual(1290, test.Credits);
+            Assert.AreEqual(SlotSession.StartingCredits, live.Credits);
         }
 
         [Test]
         public void NoLateCallbackCanSettleAnotherSpin()
         {
-            var game = new SlotSession(new Sequence(0, 0, 0, 0, 1, 2));
+            var game = new SlotSession(new Sequence(0, 19, 1, 0));
             Assert.IsFalse(game.Settle(null));
             game.TryBegin(out Spin first);
             game.Settle(first);
@@ -93,7 +112,7 @@ namespace LuckyTrio.Tests
         [Test]
         public void DepletionSupportsFreeRefillAndNoNegativeBalance()
         {
-            var game = new SlotSession(new Sequence(0, 1, 2));
+            var game = new SlotSession(new Sequence(1, 0));
             Assert.IsFalse(game.Refill());
             game.ChangeBet(-1);
             Assert.AreEqual(100, game.Bet);
@@ -114,7 +133,7 @@ namespace LuckyTrio.Tests
         [Test]
         public void BetsDropToAffordableValuesWhenCreditsAreLow()
         {
-            var game = new SlotSession(new Sequence(0, 1, 2));
+            var game = new SlotSession(new Sequence(1, 0));
             game.TryBegin(out Spin opening);
             game.Settle(opening);
             game.ChangeBet(-1);
