@@ -12,7 +12,7 @@ namespace LuckyTrio
         [SerializeField] private Button testSwitch, testBadge;
         private Button winButton;
         private Text countdown;
-        private RectTransform stage;
+        private bool localPreview;
         [SerializeField] private Text modeLabel, oddsLabel;
 
         [SerializeField] private CabinetView theatre, classic;
@@ -44,7 +44,10 @@ namespace LuckyTrio
             game = StartInTestMode() ? testing : regular;
             testSwitch.onClick.AddListener(ToggleTest);
             testBadge.onClick.AddListener(ToggleTest);
-            stage = (RectTransform)board.transform.parent;
+            var stage = board.transform.parent;
+            localPreview = Application.isEditor || Debug.isDebugBuild ||
+                (System.Uri.TryCreate(Application.absoluteURL, System.UriKind.Absolute, out var address)
+                 && address.IsLoopback);
             countdown = testBadge.GetComponentInChildren<Text>(true);
             countdown.fontSize = 26;
             winButton = Instantiate(testBadge, stage);
@@ -57,7 +60,6 @@ namespace LuckyTrio
             winLabel.rectTransform.anchoredPosition = new Vector2(124.5f, -33);
             winLabel.text = "SPIN TO WIN";
             winButton.onClick.AddListener(SpinToWin);
-            FitStage();
             theatre.Bind(Play, AdjustBet);
             classic.Bind(Play, AdjustBet);
             switchSkin.onClick.AddListener(SwitchSkin);
@@ -94,7 +96,7 @@ namespace LuckyTrio
         {
             view.Display(Symbol.Cherries, Symbol.Seven, Symbol.Bell);
             testBadge.gameObject.SetActive(game.TestMode);
-            winButton.gameObject.SetActive(game.TestMode);
+            winButton.gameObject.SetActive(localPreview || game.TestMode);
             modeLabel.text = game.TestMode ? "NORMAL PLAY" : "TEST MODE";
             oddsLabel.text = game.TestMode
                 ? "Test mode   /   Every third spin wins   /   Separate credits"
@@ -103,28 +105,22 @@ namespace LuckyTrio
             Ready();
         }
 
-        // Expand the cabinet into the spare width of a landscape browser.
-        // Limit stretching on ultrawide displays and keep the full panel visible.
-        private void FitStage()
-        {
-            var canvas = (RectTransform)stage.parent;
-            stage.localScale = new Vector3(Mathf.Clamp(canvas.rect.width / 1672, 1, 1.23f), 1, 1);
-        }
-
         private void SpinToWin()
         {
-            if (phase != Phase.Ready || !game.TryTestWin(out spin)) return;
+            if (phase != Phase.Ready) return;
+            // A local shortcut always switches wallets before any stake is taken.
+            if (!game.TestMode && localPreview) ToggleTest();
+            if (!game.TryTestWin(out spin)) return;
             BeginSpin();
         }
 
         private void Update()
         {
-            FitStage();
             if (Input.GetKeyDown(KeyCode.M)) ToggleSound();
             if (phase == Phase.Ready)
             {
                 if (Input.GetKeyDown(KeyCode.T)) ToggleTest();
-                else if (Input.GetKeyDown(KeyCode.W)) SpinToWin();
+                else if (game.TestMode && Input.GetKeyDown(KeyCode.W)) SpinToWin();
                 else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Play();
                 else if (Input.GetKeyDown(KeyCode.LeftArrow)) AdjustBet(-1);
                 else if (Input.GetKeyDown(KeyCode.RightArrow)) AdjustBet(1);
