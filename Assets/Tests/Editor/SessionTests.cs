@@ -21,7 +21,7 @@ namespace LuckyTrio.Tests
         }
 
         [TestCase(false, 6, 1)]
-        [TestCase(true, 5, 4)]
+
         public void EachModeUsesTheAdvertisedTicketOdds(bool testMode, int ticketCount, int winners)
         {
             int wins = 0;
@@ -37,11 +37,29 @@ namespace LuckyTrio.Tests
             Assert.AreEqual(winners, wins);
         }
 
+        [Test]
+        public void TestWinsAreIsolatedAndManualWinsDoNotAdvanceTheCycle()
+        {
+            var normal = new SlotSession(new Sequence(1, 0));
+            Assert.IsFalse(normal.TryTestWin(out _));
+            var test = new SlotSession(new Sequence(0), true);
+            for (int i = 1; i <= 12; i++)
+            {
+                Assert.IsTrue(test.TryBegin(out var spin));
+                Assert.IsFalse(test.TryTestWin(out _));
+                Assert.AreEqual(i % 3 == 0, spin.Payout > 0);
+                Assert.IsTrue(test.Settle(spin));
+                Assert.IsTrue(test.TryTestWin(out var win));
+                Assert.Greater(win.Payout, 0);
+                Assert.IsTrue(test.Settle(win));
+            }
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void EveryLineAtEveryBetHasExactlyOneCorrectSettlement(bool testMode)
         {
-            int[] bets = { 10, 50, 100 };
+            int[] bets = { 10, 50, 100, 250, 500 };
             int[] multiples = { 30, 5, 10, 15 };
             int winTicket = testMode ? 1 : 0;
             int lossTicket = testMode ? 0 : 1;
@@ -53,11 +71,13 @@ namespace LuckyTrio.Tests
                 for (int ticket = 0; ticket < 80; ticket++)
                 {
                     bool win = ticket >= 60;
-                    var draws = win ? new Sequence(winTicket, ticket - 60) : new Sequence(lossTicket, ticket);
+                    int index = win ? ticket - 60 : ticket;
+                    var draws = testMode ? new Sequence(index) : new Sequence(win ? winTicket : lossTicket, index);
                     var game = new SlotSession(draws, testMode);
                     for (int i = 0; i < betIndex; i++) game.ChangeBet(1);
                     int stake = bets[betIndex];
-                    Assert.IsTrue(game.TryBegin(out Spin spin));
+                    Spin spin;
+                    Assert.IsTrue(testMode && win ? game.TryTestWin(out spin) : game.TryBegin(out spin));
                     int left = (int)spin[0];
                     int middle = (int)spin[1];
                     int right = (int)spin[2];
@@ -86,9 +106,9 @@ namespace LuckyTrio.Tests
         public void TestCreditsStayInTheTestSession()
         {
             var live = new SlotSession(new Sequence(1, 0));
-            var test = new SlotSession(new Sequence(1, 19), testMode: true);
+            var test = new SlotSession(new Sequence(19), testMode: true);
             Assert.IsFalse(live.TestMode);
-            Assert.IsTrue(test.TryBegin(out Spin win));
+            Assert.IsTrue(test.TryTestWin(out Spin win));
             Assert.IsFalse(live.Settle(win));
             Assert.IsTrue(test.Settle(win));
             Assert.AreEqual(1290, test.Credits);
@@ -114,7 +134,8 @@ namespace LuckyTrio.Tests
         {
             var game = new SlotSession(new Sequence(1, 0));
             Assert.IsFalse(game.Refill());
-            game.ChangeBet(-1);
+            game.ChangeBet(1);
+            game.ChangeBet(1);
             Assert.AreEqual(100, game.Bet);
             for (int i = 0; i < 10; i++)
             {
@@ -136,7 +157,8 @@ namespace LuckyTrio.Tests
             var game = new SlotSession(new Sequence(1, 0));
             game.TryBegin(out Spin opening);
             game.Settle(opening);
-            game.ChangeBet(-1);
+            game.ChangeBet(1);
+            game.ChangeBet(1);
             for (int i = 0; i < 9; i++)
             {
                 game.TryBegin(out Spin loss);

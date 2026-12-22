@@ -20,7 +20,7 @@ namespace LuckyTrio.Tests
                 var cabinets = game.GetComponentsInChildren<CabinetView>(true);
                 Assert.AreEqual(2, cabinets.Length);
                 foreach (var cabinet in cabinets)
-                foreach (int bet in new[] { 10, 50, 100 })
+                foreach (int bet in new[] { 10, 50, 100, 250, 500 })
                 {
                     board.Refresh(cabinet, bet);
                     foreach (Symbol symbol in System.Enum.GetValues(typeof(Symbol)))

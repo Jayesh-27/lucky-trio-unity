@@ -7,10 +7,12 @@ namespace LuckyTrio
     public sealed class SlotSession
     {
         public const int StartingCredits = 1000;
-        private static readonly int[] Bets = { 10, 50, 100 };
+        private static readonly int[] Bets = { 10, 50, 100, 250, 500 };
         private static readonly (Symbol Left, Symbol Middle, Symbol Right)[] LosingLines = BuildLosingLines();
         private readonly Random random;
         private int betIndex;
+        private int testStep;
+        public int SpinsToWin => 3 - testStep;
         private Spin pending;
 
         public bool TestMode { get; }
@@ -37,21 +39,26 @@ namespace LuckyTrio
             return betIndex != original;
         }
 
-        public bool TryBegin(out Spin spin)
+        public bool TryBegin(out Spin spin) => Begin(false, out spin);
+
+        public bool TryTestWin(out Spin spin) => Begin(true, out spin);
+
+        private bool Begin(bool forceWin, out Spin spin)
         {
             spin = null;
-            if (Busy || Credits < Bet) return false;
+            if ((forceWin && !TestMode) || Busy || Credits < Bet) return false;
 
-            spin = DrawSpin();
+            // The manual test button leaves the loss, loss, win cycle untouched.
+            if (TestMode && !forceWin) testStep = (testStep + 1) % 3;
+            bool match = TestMode ? forceWin || testStep == 0 : random.Next(6) == 0;
+            spin = DrawSpin(match);
             pending = spin;
             Credits -= spin.Bet;
             return true;
         }
 
-        private Spin DrawSpin()
+        private Spin DrawSpin(bool match)
         {
-            // Match odds stay fixed for the session, regardless of bet or past results.
-            bool match = TestMode ? random.Next(5) != 0 : random.Next(6) == 0;
             if (match)
             {
                 Symbol symbol = DrawWinningSymbol();

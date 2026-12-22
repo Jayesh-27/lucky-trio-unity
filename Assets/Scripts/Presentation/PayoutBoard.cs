@@ -34,7 +34,9 @@ namespace LuckyTrio
             foreach (var row in rows)
             {
                 foreach (var icon in row.icons) icon.sprite = view.ArtFor(row.symbol);
-                row.award.text = (bet * Paytable.Multiplier(row.symbol)).ToString();
+                int award = bet * Paytable.Multiplier(row.symbol);
+                row.award.fontSize = award >= 10000 ? 36 : 43;
+                row.award.text = award.ToString();
             }
         }
 
