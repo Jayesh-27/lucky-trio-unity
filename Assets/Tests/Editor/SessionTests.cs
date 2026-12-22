@@ -12,8 +12,22 @@ namespace LuckyTrio.Tests
             public Sequence(params int[] values) => this.values = values;
             public override int Next(int maxValue)
             {
-                Assert.AreEqual(4, maxValue);
-                return values[index++ % values.Length];
+                Assert.AreEqual(24, maxValue);
+                int symbol = values[index++ % values.Length];
+                return StoppingPoints[symbol];
+            }
+
+            private static readonly int[] StoppingPoints = { 0, 5, 15, 20 };
+        }
+
+        private sealed class RawDraws : Random
+        {
+            private readonly int draw;
+            public RawDraws(int draw) => this.draw = draw;
+            public override int Next(int maxValue)
+            {
+                Assert.AreEqual(24, maxValue);
+                return draw;
             }
         }
 
@@ -47,6 +61,19 @@ namespace LuckyTrio.Tests
                 Assert.AreEqual(SlotSession.StartingCredits - stake + award, game.Credits);
             }
             Assert.AreEqual(12, wins);
+        }
+
+        [Test]
+        public void VirtualStripHasTheDocumentedWeights()
+        {
+            var counts = new int[4];
+            for (int stop = 0; stop < 24; stop++)
+            {
+                var game = new SlotSession(new RawDraws(stop));
+                Assert.IsTrue(game.TryBegin(out Spin spin));
+                counts[(int)spin[0]]++;
+            }
+            CollectionAssert.AreEqual(new[] { 5, 10, 5, 4 }, counts);
         }
 
         [Test]

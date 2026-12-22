@@ -44,7 +44,15 @@ namespace LuckyTrio
             return true;
         }
 
-        private Symbol Draw() => (Symbol)random.Next(4);
+        private Symbol Draw()
+        {
+            // Each independent draw uses the same virtual strip weights:
+            // 5 sevens, 10 cherries, 5 bells and 4 BAR symbols out of 24.
+            int stop = random.Next(24);
+            if (stop < 5) return Symbol.Seven;
+            if (stop < 15) return Symbol.Cherries;
+            return stop < 20 ? Symbol.Bell : Symbol.Bars;
+        }
 
         public bool Settle(Spin finished)
         {
