@@ -16,6 +16,8 @@ namespace LuckyTrio
         private float winTime = -5;
         private bool rolling;
         private bool hovering;
+        private bool coinsInFlight;
+        private float lightPhase;
 
         public void Begin()
         {
@@ -30,7 +32,11 @@ namespace LuckyTrio
         public void Finish(bool win)
         {
             rolling = false;
-            if (win) winTime = Time.unscaledTime;
+            if (win)
+            {
+                coinsInFlight = true;
+                winTime = Time.unscaledTime;
+            }
         }
 
         private void OnDisable() => hovering = false;
@@ -42,16 +48,17 @@ namespace LuckyTrio
             float reward = now - winTime;
             bool winning = reward < 1.3f;
             float frequency = winning ? 15 : rolling ? 9 : 2.4f;
+            lightPhase = Mathf.Repeat(lightPhase + Time.unscaledDeltaTime * frequency, 2 * Mathf.PI);
             for (int i = 0; i < lamps.Length; i++)
             {
-                float phase = now * frequency - i * 0.89f;
+                float phase = lightPhase - i * 0.89f;
                 float intensity = Mathf.Pow(0.5f + 0.5f * Mathf.Cos(phase), 3);
                 Alpha(lamps[i], intensity * (winning ? 1 : rolling ? 0.86f : 0.58f));
             }
 
             for (int i = 0; i < glints.Length; i++)
             {
-                float t = Mathf.Repeat(now * (winning ? 2f : 0.48f) - i * 0.64f, 4);
+                float t = Mathf.Repeat((winning ? reward * 3.8f : now * 0.48f) - i * 0.64f, 4);
                 float pulse = t < 0.54f ? Mathf.Sin(t * Mathf.PI / 0.54f) : 0;
                 Alpha(glints[i], pulse);
                 if (pulse > 0)
@@ -83,7 +90,12 @@ namespace LuckyTrio
                     (lever.rect.height * extension + knob.rect.height * 0.49f);
                 knob.localScale = Vector3.one * (1 + pull * 0.13f);
             }
-            if (reward <= 1.6f) AnimateCoins(reward);
+            if (coinsInFlight)
+            {
+                // Even if a tab was suspended, run the final cleanup pass once.
+                AnimateCoins(reward);
+                if (reward >= 1.3f) coinsInFlight = false;
+            }
         }
 
         // A fixed pool flies from the payline into the balance. This avoids spawning

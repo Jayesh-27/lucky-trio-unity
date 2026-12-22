@@ -3,15 +3,16 @@ using UnityEngine.UI;
 
 namespace LuckyTrio
 {
-    /// <summary>Pass local speed through UV1 so all cells can share one blur material.</summary>
+    /// <summary>Pass per-cell motion through UV1 without allocating a material per symbol.</summary>
     public sealed class ReelGlyph : Image
     {
-        private float blur;
+        private Vector2 effects;
 
-        public void SetBlur(float amount)
+        public void SetEffects(float blur, float shine)
         {
-            if (Mathf.Approximately(blur, amount)) return;
-            blur = amount;
+            var next = new Vector2(blur, shine);
+            if (effects == next) return;
+            effects = next;
             SetVerticesDirty();
         }
 
@@ -22,7 +23,7 @@ namespace LuckyTrio
             for (int i = 0; i < mesh.currentVertCount; i++)
             {
                 mesh.PopulateUIVertex(ref vertex, i);
-                vertex.uv1.x = blur;
+                vertex.uv1 = effects;
                 mesh.SetUIVertex(vertex, i);
             }
         }

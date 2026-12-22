@@ -50,11 +50,11 @@ namespace LuckyTrio
             return true;
         }
 
-        public void Celebrate(float intensity) => Draw(travel, 0, intensity);
+        public void Celebrate(float intensity, float shine) => Draw(travel, 0, intensity, shine);
 
         private static int Mod4(int value) => (value % 4 + 4) % 4;
 
-        private void Draw(float position, float speed, float pulse = 0f)
+        private void Draw(float position, float speed, float pulse = 0f, float shine = 0f)
         {
             int nearest = Mathf.RoundToInt(position);
             Center = (Symbol)Mod4(origin + nearest);
@@ -73,7 +73,7 @@ namespace LuckyTrio
                 float size = symbolSize * factor * (1 + (step == nearest ? pulse : 0));
                 cell.rectTransform.sizeDelta = new Vector2(size, size * squash);
                 cell.rectTransform.anchoredPosition = new Vector2(0, offset * pitch);
-                cell.SetBlur(Mathf.Clamp01(speed / 13f));
+                cell.SetEffects(Mathf.Clamp01(speed / 13f), step == nearest ? shine : 0);
                 cell.color = Color.Lerp(Color.white, new Color(0.61f, 0.50f, 0.42f, 0.72f), edge * edge);
             }
         }

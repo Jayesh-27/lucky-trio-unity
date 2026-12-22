@@ -91,7 +91,7 @@ namespace LuckyTrio
             {
                 float t = Mathf.Clamp01((seconds - i * 0.075f) / 0.62f);
                 float sine = Mathf.Sin(t * Mathf.PI);
-                reels[i].Celebrate(0.095f * sine * sine);
+                reels[i].Celebrate(0.095f * sine * sine, t < 1 ? t : 0);
             }
         }
     }
