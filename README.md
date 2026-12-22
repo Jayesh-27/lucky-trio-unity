@@ -6,13 +6,15 @@ Lucky Trio is a three-reel Unity slot game built for the Underpin Technology ass
 | --- | --- | --- |
 | ![Gold cabinet at rest](Docs/Gold.png) | ![The reels spinning](Docs/GoldSpin.png) | ![A matched centre line and the win celebration](Docs/GoldWin.png) |
 
+[Play Lucky Trio in your browser](https://lucky-trio-unity.vercel.app/)
+
 ## Winning spin
 
 ![Ten-credit spin landing on three bells, followed by fireworks, coins and a 100-credit payout](Docs/GoldWin.gif)
 
 The recording shows a 10-credit spin awarding 100 credits when three bells land on the centre line.
 
-## Play the included WebGL build
+## Play locally
 
 From the repository root, run this command with Python 3 installed.
 
