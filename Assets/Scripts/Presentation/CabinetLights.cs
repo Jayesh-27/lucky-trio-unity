@@ -6,6 +6,9 @@ namespace LuckyTrio
     /// <summary>Cabinet decoration is cosmetic. No effect can award credits or decide a stop.</summary>
     public sealed class CabinetLights : MonoBehaviour
     {
+        public const float ShowDuration = 5.6f;
+        [SerializeField] private CelebrationGraphic show;
+        [SerializeField] private Image crest;
         [SerializeField] private Image[] lamps, glints, impacts, coins;
         [SerializeField] private RectTransform spinSurface;
         [SerializeField] private Image spinGlow;
@@ -13,11 +16,16 @@ namespace LuckyTrio
         [SerializeField] private Vector2 bankPosition;
         private readonly float[] lastImpact = { -2, -2, -2 };
         private float pressTime = -5;
-        private float winTime = -5;
+        private float winTime = -20;
         private bool rolling;
         private bool hovering;
-        private bool coinsInFlight;
         private float lightPhase;
+
+        private void Awake()
+        {
+            show.Configure(lever != null, lamps);
+            EndShow();
+        }
 
         public void Begin()
         {
@@ -34,7 +42,10 @@ namespace LuckyTrio
             rolling = false;
             if (win)
             {
-                coinsInFlight = true;
+                show.gameObject.SetActive(true);
+                crest.gameObject.SetActive(true);
+                Alpha(crest, 0);
+                show.RenderAt(0);
                 winTime = Time.unscaledTime;
             }
         }
@@ -46,7 +57,7 @@ namespace LuckyTrio
             float now = Time.unscaledTime;
             float elapsed = now - pressTime;
             float reward = now - winTime;
-            bool winning = reward < 3.02f;
+            bool winning = reward < ShowDuration;
             float frequency = winning ? 15 : rolling ? 9 : 2.4f;
             lightPhase = Mathf.Repeat(lightPhase + Time.unscaledDeltaTime * frequency, 2 * Mathf.PI);
             for (int i = 0; i < lamps.Length; i++)
@@ -71,7 +82,7 @@ namespace LuckyTrio
             for (int i = 0; i < impacts.Length; i++)
             {
                 float falloff = Mathf.Clamp01(1 - (now - lastImpact[i]) / 0.22f);
-                float reveal = Mathf.Clamp01((reward - i * 0.51f) / 1.02f);
+                float reveal = Mathf.Clamp01((reward - i * 0.35f) / 0.60f);
                 float celebration = winning ? 0.48f * Mathf.Sin(Mathf.PI * reveal) : 0;
                 Alpha(impacts[i], 0.52f * falloff * falloff + celebration);
             }
@@ -91,13 +102,42 @@ namespace LuckyTrio
                     (lever.rect.height * extension + knob.rect.height * 0.49f);
                 knob.localScale = Vector3.one * (1 + pull * 0.13f);
             }
-            if (coinsInFlight)
+            if (winning)
             {
-                // Even if a tab was suspended, run the final cleanup pass once.
+                show.RenderAt(reward);
+                AnimateCrest(reward);
                 AnimateCoins(reward);
-                if (reward >= 3.02f) coinsInFlight = false;
             }
         }
+
+        public void EndShow()
+        {
+            winTime = -20;
+            show.gameObject.SetActive(false);
+            crest.gameObject.SetActive(false);
+            foreach (var coin in coins) coin.gameObject.SetActive(false);
+        }
+
+        private void AnimateCrest(float seconds)
+        {
+            // The three strikes, coin shower and closing chord share the fanfare's clock.
+            float entrance = 1 - Mathf.Clamp01(seconds / 0.38f);
+            float zoom = 1 - entrance * entrance * (3 * entrance - 2);
+            float accent = 0;
+            for (int beat = 0; beat < 3; beat++)
+                accent += Pulse(seconds - beat * 0.35f, 0.32f);
+            float burst = Pulse(seconds - 1.19f, 0.49f) + Pulse(seconds - 4.68f, 0.63f);
+            float fade = Mathf.Clamp01((ShowDuration - seconds) / 0.33f);
+            float y = lever != null ? 161 : 133;
+            var sign = crest.rectTransform;
+            sign.anchoredPosition = new Vector2(836, -y + 225 * entrance * entrance + 4 * Mathf.Sin(seconds * 6));
+            sign.localScale = Vector3.one * (zoom + 0.06f * accent + 0.1f * burst + 0.02f * Mathf.Sin(seconds * 9));
+            sign.localRotation = Quaternion.Euler(0, 0, 1.6f * Mathf.Sin(seconds * 6));
+            Alpha(crest, fade * (1 - entrance));
+        }
+
+        private static float Pulse(float elapsed, float length) =>
+            Mathf.Sin(Mathf.PI * Mathf.Clamp01(elapsed / length));
 
         // A fixed pool flies from the payline into the balance. This avoids spawning
         // or destroying particle GameObjects in the WebGL player's hot loop.
@@ -106,7 +146,8 @@ namespace LuckyTrio
             for (int i = 0; i < coins.Length; i++)
             {
                 Image coin = coins[i];
-                float t = (seconds - 1.23f - i * 0.038f) / 1.13f;
+                float age = seconds - 1.23f - i * 0.053f;
+                float t = age < 1.4f ? age / 1.1f : (age - 1.4f) / 1.16f;
                 bool visible = t > 0 && t < 1;
                 if (coin.gameObject.activeSelf != visible) coin.gameObject.SetActive(visible);
                 if (!visible) continue;
@@ -114,10 +155,10 @@ namespace LuckyTrio
                 Vector2 source = impacts[i % 3].rectTransform.anchoredPosition;
                 float arc = 4 * t * (1 - t);
                 Vector2 path = Vector2.Lerp(source, bankPosition, t * t);
-                path += arc * new Vector2(170 * Mathf.Sin(i * 5.1f), 135 + (i * 61) % 200);
+                path += arc * new Vector2(215 * Mathf.Sin(i * 5.1f + (age < 1.4f ? 0 : 3.1f)), 135 + (i * 61) % 200);
                 RectTransform tr = coin.rectTransform;
                 tr.anchoredPosition = path;
-                float size = Mathf.Min(1, Mathf.Min(t * 9, (1 - t) * 7)) * (0.85f + 0.25f * arc);
+                float size = Mathf.Min(1, Mathf.Min(t * 9, (1 - t) * 7)) * (0.90f + (0.25f + i % 4 * 0.15f) * arc);
                 tr.localScale = size * new Vector3(0.13f + 0.87f * Mathf.Abs(Mathf.Cos(i + t * 11)), 1, 1);
                 tr.localRotation = Quaternion.Euler(0, 0, t * 220 + i * 37);
             }

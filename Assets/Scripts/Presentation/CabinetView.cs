@@ -14,6 +14,7 @@ namespace LuckyTrio
         [SerializeField] private Button spin, decrease, increase, lever;
         [SerializeField] private CabinetLights lights;
         private int lastCredits = -1;
+        private int lastCounted;
 
         public string Message => marquee.Message;
         public Sprite ArtFor(Symbol symbol) => reels[0].ArtFor(symbol);
@@ -83,17 +84,36 @@ namespace LuckyTrio
         {
             bool win = preview || award > 0;
             lights.Finish(win);
-            Show(preview ? "PREVIEW WIN" : win ? "WIN +" + award : "NO MATCH");
+            lastCounted = -1;
+            Show(preview ? "PREVIEW WIN" : win ? "WINNER!" : "NO MATCH");
         }
 
-        public void Pulse(float seconds)
+        public void Pulse(float seconds, int counted, bool preview)
         {
+            if (!preview && counted > 0 && lastCounted != counted)
+            {
+                Show("WIN +" + counted);
+                lastCounted = counted;
+            }
+            float settle = Mathf.Clamp01((CabinetLights.ShowDuration - seconds) / 0.4f);
+            float beat = Mathf.Sin(Mathf.PI * Mathf.Clamp01((seconds - 4.62f) / 0.52f));
+            marquee.rectTransform.localScale = Vector3.one * (1 + 0.12f * beat);
             for (int i = 0; i < reels.Length; i++)
             {
-                float t = Mathf.Clamp01((seconds - i * 0.51f) / 1.02f);
-                float sine = Mathf.Sin(t * Mathf.PI);
-                reels[i].Celebrate(0.095f * sine * sine, t < 1 ? t : 0);
+                float local = seconds - i * 0.35f;
+                float bounce = Mathf.Sin(Mathf.PI * Mathf.Clamp01(local / 0.64f));
+                float ripple = 0.5f - 0.5f * Mathf.Cos(8.6f * local);
+                float glow = local < 0 ? 0 : Mathf.Repeat(local / 0.79f, 1.65f);
+                float size = 0.17f * bounce + 0.065f * ripple + 0.09f * beat;
+                reels[i].Celebrate(size * settle, glow < 1 && settle > 0 ? glow : 0);
             }
+        }
+
+        public void EndShow()
+        {
+            foreach (var reel in reels) reel.Celebrate(0, 0);
+            marquee.rectTransform.localScale = Vector3.one;
+            lights.EndShow();
         }
     }
 }
