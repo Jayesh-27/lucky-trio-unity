@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090711">
+  <title>Lucky Trio</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;background:#060512;color:#fff2cd}
+    body,main,#loading{display:grid;place-items:center}
+    main{width:min(100vw,177.7778vh);height:min(100vh,56.25vw);position:relative}
+    canvas{display:block;outline:0;width:100%;height:100%;touch-action:none}
+    #loading{position:absolute;inset:0;align-content:center;gap:clamp(12px,3vh,32px);
+      background:radial-gradient(ellipse at 50% 25%,#164747,#06191d 60%,#060512)}
+    #loading[hidden]{display:none}
+    h1{font:700 clamp(30px,6vw,110px) Georgia,serif;letter-spacing:.08em;margin:0;
+      background:linear-gradient(#ffe8ae,#f1aa43 45%,#fff5bb 56%,#d58d30);color:transparent;
+      background-clip:text;-webkit-background-clip:text}
+    progress{width:min(50vw,460px);height:6px;accent-color:#ffcb66;border:none}
+    progress::-webkit-progress-bar{background:#ffffff1f}
+    progress::-webkit-progress-value{background:#ffd071}
+    p{margin:0;text-align:center;max-width:80vw;font:500 clamp(12px,1.4vw,21px) system-ui}
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="1280" height="720" tabindex="0"
+      aria-label="Lucky Trio. Space spins, left and right change bet, I opens payouts, Tab changes cabinet and M toggles audio."></canvas>
+    <section id="loading">
+      <h1>LUCKY TRIO</h1>
+      <progress max="1" value="0" aria-label="Game download"></progress>
+      <p role="status">Lighting the marquee…</p>
+    </section>
+  </main>
+  <script>
+    const canvas = document.querySelector('canvas');
+    const load = document.querySelector('#loading');
+    const bar = document.querySelector('progress');
+    const statusLine = document.querySelector('[role=status]');
+    const fail = reason => {
+      load.hidden = false;
+      bar.hidden = true;
+      statusLine.textContent = location.protocol === 'file:'
+        ? 'Serve this folder over HTTP. See the README for instructions.'
+        : 'Unable to load Lucky Trio. Check WebGL 2 support and reload.';
+      console.error(reason);
+    };
+    const loader = document.createElement('script');
+    loader.src = 'Build/{{{ LOADER_FILENAME }}}';
+    loader.onerror = fail;
+    loader.onload = () => {
+      createUnityInstance(canvas, {
+        dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+        frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+        codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        devicePixelRatio: Math.min(2,window.devicePixelRatio||1)
+      }, value => {bar.value = value;}).then(() => {
+        load.hidden = true;
+        canvas.focus({preventScroll:true});
+      }).catch(fail);
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>
