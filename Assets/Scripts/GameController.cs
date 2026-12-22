@@ -7,6 +7,19 @@ namespace LuckyTrio
     /// <summary>Coordinates input, reels and settlement. Both skins share one session.</summary>
     public sealed class GameController : MonoBehaviour
     {
+        // The fullscreen control lives outside the Unity canvas. Notify it only
+        // when opening or closing a modal, including preview and refill paths.
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void LuckyTrioSetModal(int open);
+#endif
+        private static void SetBrowserModal(bool open)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            LuckyTrioSetModal(open ? 1 : 0);
+#endif
+        }
+
         private enum Phase { Ready, Spinning, Reward, Rules, Depleted }
         [SerializeField] private PayoutBoard board;
         [SerializeField] private Button testSwitch, testBadge;
@@ -165,6 +178,7 @@ namespace LuckyTrio
             previousLine = new[] { view.Center(0), view.Center(1), view.Center(2) };
             previousMessage = view.Message;
             rules.gameObject.SetActive(false);
+            SetBrowserModal(false);
             preview = true;
             // Practice uses the same animation and a fixed line, outside the credit session.
             spin = new Spin(0, Symbol.Cherries, Symbol.Cherries, Symbol.Cherries);
@@ -178,7 +192,7 @@ namespace LuckyTrio
             SetNavigation(false);
             view.SetCredits(game.Credits);
             view.Begin(spin, preview);
-            sound.StartReels();
+            sound.StartReels(view == theatre);
         }
 
         private void Land()
@@ -231,6 +245,7 @@ namespace LuckyTrio
 
         private void Ready()
         {
+            SetBrowserModal(false);
             phase = Phase.Ready;
             if (game.TestMode) countdown.text = "TEST  WIN IN " + game.SpinsToWin;
             view.SetCredits(game.Credits);
@@ -282,6 +297,7 @@ namespace LuckyTrio
 
         private void OpenPanel(CanvasGroup panel, Phase next)
         {
+            SetBrowserModal(true);
             phase = next;
             panelOpened = Time.unscaledTime;
             SetNavigation(false);

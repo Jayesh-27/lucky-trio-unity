@@ -2003,6 +2003,7 @@ MonoBehaviour:
   press: {fileID: 8300000, guid: cf1fe8908ca175c43a051233803c799a, type: 3}
   bet: {fileID: 8300000, guid: 11fc2d5182d2b2b40b2604757c2571b3, type: 3}
   roll: {fileID: 8300000, guid: f715a357222234440a85bcb2e9012682, type: 3}
+  theatreRoll: {fileID: 8300000, guid: 74e7219e4f14465a98ad41c2e6e5f383, type: 3}
   stop: {fileID: 8300000, guid: 0f00e1c67892e3e4e82e72a578329d8e, type: 3}
   win: {fileID: 8300000, guid: cd9b22803769d5243b48b2c26432a912, type: 3}
 --- !u!82 &747250471
