@@ -69,10 +69,14 @@ Shader "Lucky Trio/Footlights"
                 {
                     result.a *= saturate(1 - abs(r - 0.90) * 15);
                 }
-                else // sparkle
+                else if (kind < 5.5) // sparkle
                 {
                     float axis = saturate(1 - abs(p.x*p.y)*55);
                     result.a *= saturate(axis * axis * (1 - r) * 1.7);
+                }
+                else // Fade the shadow behind the sign before it reaches the reels.
+                {
+                    result.a *= 1 - smoothstep(0.58, 1.0, abs(p.y));
                 }
                 return result;
             }

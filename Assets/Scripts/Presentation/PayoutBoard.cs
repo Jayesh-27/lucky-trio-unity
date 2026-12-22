@@ -21,7 +21,8 @@ namespace LuckyTrio
         private int stake;
         private CabinetView current;
         private Row lit;
-        private float flashTime = -10f;
+        private float flashTime;
+        private bool changing;
 
         public void Refresh(CabinetView view, int bet)
         {
@@ -29,6 +30,7 @@ namespace LuckyTrio
             current = view;
             stake = bet;
             flashTime = Time.unscaledTime;
+            changing = true;
             foreach (var row in rows)
             {
                 foreach (var icon in row.icons) icon.sprite = view.ArtFor(row.symbol);
@@ -52,10 +54,11 @@ namespace LuckyTrio
 
         private void Update()
         {
-            float sinceBet = Time.unscaledTime - flashTime;
-            if (sinceBet < 0.6f)
+            if (changing)
             {
-                float pop = Mathf.Sin(Mathf.PI * Mathf.Clamp01(sinceBet / 0.35f));
+                float progress = (Time.unscaledTime - flashTime) / 0.35f;
+                changing = progress < 1;
+                float pop = changing ? Mathf.Sin(Mathf.PI * progress) : 0;
                 foreach (var row in rows) row.award.rectTransform.localScale = Vector3.one * (1 + 0.15f * pop);
             }
             if (lit == null) return;

@@ -72,7 +72,7 @@ Shader "Lucky Trio/Drum"
                 }
                 else if (_Enamel > 0.5)
                 {
-                    // Theatre sprites use their imported bilinear filtering.
+                    // The theatre sprites use filtered mip levels as the symbols pulse.
 
                     float arc = uv.y - 0.24 * (uv.x-0.5) * (uv.x-0.5);
                     half gloss = smoothstep(0.54, 0.57, arc) * (1.0-smoothstep(0.57,0.88,arc));

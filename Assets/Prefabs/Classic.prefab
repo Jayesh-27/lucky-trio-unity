@@ -1686,7 +1686,7 @@ MonoBehaviour:
   spinGlow: {fileID: 1848043952635116908}
   lever: {fileID: 5206547800061318295}
   knob: {fileID: 2179608526774164398}
-  bankPosition: {x: 166, y: -250}
+  bankPosition: {x: 208, y: -354}
 --- !u!1 &2729344003458930870
 GameObject:
   m_ObjectHideFlags: 0

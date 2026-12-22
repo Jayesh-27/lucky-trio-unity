@@ -10,7 +10,7 @@ namespace LuckyTrio
     /// </summary>
     public sealed class CelebrationGraphic : MaskableGraphic
     {
-        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star }
+        private enum Shape { Solid, Glow, Bulb, Beam, Ring, Star, Shade }
 
         private static readonly Color Gold = new Color(1, 0.68f, 0.07f);
         private static readonly Color Ice = new Color(0.05f, 0.98f, 1);
@@ -64,13 +64,12 @@ namespace LuckyTrio
         {
             // Silhouette the upper sign and outer sides while the payline stays lit.
             Color shade = new Color(0.035f, 0.008f, 0.09f);
-            float top = classic ? 316 : 262;
-            float width = classic ? 394 : 250;
-            Quad(new Vector2(836, top / 2), 1672, top, shade, 0.74f);
+            float height = classic ? 370 : 303;
+            Quad(new Vector2(836, 0), 1672, height * 2, shade, 0.83f, Shape.Shade);
             for (int side = -1; side <= 1; side += 2)
             {
-                float edge = 836 + side * (836 - width / 2);
-                Quad(new Vector2(edge, (top + 941) / 2), width, 941 - top, shade, classic ? 0.18f : 0.38f);
+                float edge = 836 + side * 836;
+                Quad(new Vector2(edge, 412), 810, 1030, shade, classic ? 0.34f : 0.75f, Shape.Glow);
                 Vector2 source = new Vector2(836 + side * (classic ? 440 : 654), 740);
                 for (int j = 0; j < 3; j++)
                 {
@@ -197,7 +196,10 @@ namespace LuckyTrio
                 float age = time - (burst / 2) * 0.75f - (burst % 2) * 0.15f;
                 if (age < 0 || age > 1.04f) continue;
                 float x = 100 + 198 * Random01(16 + burst);
-                Vector2 center = new Vector2(burst % 2 == 0 ? x : 1672 - x, 158 + 440 * Random01(147 + burst));
+                float y = 158 + 440 * Random01(147 + burst);
+                // Keep the bright centre of the burst off Classic's balance panel.
+                if (classic && burst % 2 == 0) y = burst % 4 == 0 ? 735 : 142;
+                Vector2 center = new Vector2(burst % 2 == 0 ? x : 1672 - x, y);
                 Color tint = Foil[(burst * 5) % Foil.Length];
                 Quad(center, 354, 354, tint, 0.78f * Clamp01(1 - age * 2.5f), Shape.Glow);
                 for (int i = 0; i < 29; i++)
