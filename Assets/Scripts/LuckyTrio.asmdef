@@ -1,0 +1,5 @@
+{
+    "name": "LuckyTrio",
+    "rootNamespace": "LuckyTrio",
+    "references": ["UnityEngine.UI"]
+}

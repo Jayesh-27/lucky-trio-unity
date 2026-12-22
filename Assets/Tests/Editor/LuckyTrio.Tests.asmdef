@@ -1,0 +1,6 @@
+{
+    "name": "LuckyTrio.Tests",
+    "references": ["LuckyTrio", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
