@@ -12,8 +12,8 @@ namespace LuckyTrio
         private void Awake()
         {
             speaker = GetComponent<AudioSource>();
-            // Keep relative cue levels while trimming only this machine's mix.
-            speaker.volume *= 0.75f;
+            // Bring up the cabinet cues while leaving headroom for the fanfare.
+            speaker.volume *= 0.84f;
         }
 
         public void Toggle()
@@ -24,7 +24,7 @@ namespace LuckyTrio
         public void StartReels()
         {
             speaker.PlayOneShot(press, 0.68f);
-            speaker.PlayOneShot(roll, 0.66f);
+            speaker.PlayOneShot(roll, 0.56f);
         }
         public void Click() => speaker.PlayOneShot(press, 0.44f);
         public void Chime() => speaker.PlayOneShot(bet, 0.48f);
