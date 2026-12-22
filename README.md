@@ -25,7 +25,7 @@ Open [the local game](http://127.0.0.1:8080/) in a WebGL 2 browser. Stop the ser
 | Toggle test mode | Test Mode or Normal Play in the payout panel, or click the red test badge to exit | T while idle |
 | Close payouts | Close button | I or Escape |
 | Guaranteed test spin | Spin to Win | W in test mode |
-| Toggle browser fullscreen | Expand icon beside the cabinet selector | F |
+| Toggle browser fullscreen | Expand icon beside the cabinet selector | F to toggle, Esc to exit |
 | Change cabinet | Classic or Theatre button | Tab |
 | Toggle audio | Speaker button | M |
 | Refill when empty | Free refill button | Enter |
@@ -62,13 +62,13 @@ Both modes draw a complete line before the drums start. Among wins, 60% are cher
 
 ## Design and implementation
 
-The WebGL canvas uses the full browser viewport. The cabinet scales uniformly with the available space, leaving margins on displays with a different aspect ratio. A curved mesh confines pointer feedback to the red Spin button inside its brass surround.
+The fullscreen icon hides in fullscreen and while a dialog is open. The WebGL canvas uses the full browser viewport. The cabinet scales uniformly with the available space, leaving margins on displays with a different aspect ratio. A curved mesh confines pointer feedback to the red Spin button inside its brass surround.
 
-The centre line stays readable through the spin. The drums pull back, accelerate, run at speed and brake in sequence. Stops are 0.7 seconds apart with synchronized sound. When three symbols match, each drum pulses in turn. A 5.6-second fanfare accompanies four lighting patterns, moving spotlights, fireworks and two waves of coins. The amount counts up during the middle of the sequence and locks on the final chord.
+The centre line stays readable through the spin. Theatre launches immediately at about 16 symbols per second. Each drum brakes over 1.12 seconds, with the three stops at 2.60, 3.95 and 5.30 seconds. Classic keeps its short pullback and 0.70-second gap between stops. Each cabinet has its own rolling sound. When three symbols match, each drum pulses in turn. A 5.6-second fanfare accompanies four lighting patterns, moving spotlights, fireworks and two waves of coins. The amount counts up during the middle of the sequence and locks on the final chord.
 
 - [SlotSession](Assets/Scripts/Core/SlotSession.cs) owns credit transactions. A single immutable [Spin](Assets/Scripts/Core/Spin.cs) holds the three stops, stake and payout. Only the pending receipt can settle.
 - [GameController](Assets/Scripts/GameController.cs) gates input during motion and reward playback. Changing cabinets preserves the displayed line and the session.
-- [ReelView](Assets/Scripts/Presentation/ReelView.cs) recycles five masked cells per reel. The stop distance is an integer number of symbol pitches. The [timing asset](Assets/Animations/Mechanical.asset) controls acceleration, braking, stagger and rebound. Elapsed time determines position, so frame drops cannot accumulate a landing error.
+- [ReelView](Assets/Scripts/Presentation/ReelView.cs) recycles five masked cells per reel. The stop distance is an integer number of symbol pitches. The [Theatre](Assets/Animations/Theatre.asset) and [Classic](Assets/Animations/Mechanical.asset) timing assets control acceleration, braking, stagger and rebound. Elapsed time determines position, so frame drops cannot accumulate a landing error.
 - The [drum shader](Assets/UI/Materials/Drum.shader) samples along the direction of motion. [ReelGlyph](Assets/Scripts/Presentation/ReelGlyph.cs) rotates strips of artwork around the axle of each reel. A perspective projection and tangent clipping let symbols emerge around the rim, face the player and rotate out of sight. Classic retains the supplied pixel art. The theatre adds a glass reflection and softens magnified edges. A moving highlight crosses each winning symbol.
 - [PayoutBoard](Assets/Scripts/Presentation/PayoutBoard.cs) uses the current reel sprites and the same multipliers as the spin receipt. [CelebrationGraphic](Assets/Scripts/Presentation/CelebrationGraphic.cs) places a clean pair of rendered lights over the painted spots and animates dust from each aperture along its widening cone. It dims the painted marquee bulbs in sequence and draws win effects in a separate mesh. The [lighting shader](Assets/UI/Materials/Footlights.shader) shapes the halos and streaks. The celebration mesh and sign switch off between wins.
 - [EditMode tests](Assets/Tests/Editor) cover every line at each stake, duplicate input and settlement, depleted balances, frame skips and the final sprite and alignment of both sets of reel prefabs.

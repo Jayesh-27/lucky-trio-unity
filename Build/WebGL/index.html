@@ -13,6 +13,8 @@
     main{width:100vw;height:100vh;position:relative}
     #full{position:absolute;top:calc(50% - min(29vh,19.2vw));right:calc(50% - min(33.2vw,50.05vh));transform:translateY(-50%);
       width:min(4.3vw,6.5vh);aspect-ratio:1;border:2px solid #e9b765;border-radius:50%;background:linear-gradient(#093a3c,#020709);color:#ffe2a0;cursor:pointer;display:grid;place-items:center;padding:0}
+    #full[hidden], :fullscreen #full{display:none}
+    @media (display-mode: fullscreen){#full{display:none}}
     #full:hover{color:white;box-shadow:0 0 14px #ffca72}
     #full svg{width:52%}
     canvas{position:absolute;inset:0;display:block;outline:0;width:100%;height:100%;touch-action:none}
@@ -32,7 +34,7 @@
   <main>
     <canvas id="game" width="1338" height="844" tabindex="0"
       aria-label="Lucky Trio. Space spins, left and right change bet, I opens payouts, Tab changes cabinet, T toggles test mode, and M toggles audio."></canvas>
-    <button id="full" aria-label="Toggle fullscreen" title="Fullscreen (F)" tabindex="-1"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3H10 M14 3H21V10 M3 14V21H10 M14 21H21V14"/></svg></button>
+    <button hidden id="full" aria-label="Enter fullscreen" title="Fullscreen (F)" tabindex="-1"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 10V3H10 M14 3H21V10 M3 14V21H10 M14 21H21V14"/></svg></button>
     <section id="loading">
       <h1>LUCKY TRIO</h1>
       <progress max="1" value="0" aria-label="Game download"></progress>
@@ -42,15 +44,34 @@
   <script>
     const canvas = document.querySelector('canvas');
     const full = document.querySelector('#full');
-    if (!document.fullscreenEnabled) full.style.display = 'none';
+    const display = matchMedia('(display-mode: fullscreen)');
+    let modal = false;
+    let ready = false;
+    function syncFullscreen() {
+      full.hidden = !ready || modal || !document.fullscreenEnabled ||
+        !!document.fullscreenElement || display.matches;
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    display.addEventListener('change', syncFullscreen);
+    document.addEventListener('lucky-trio-modal', event => {
+      modal = event.detail;
+      syncFullscreen();
+    });
     async function fullscreen() {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-      canvas.focus({preventScroll:true});
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (!full.hidden) await document.documentElement.requestFullscreen();
+      } catch (error) {
+        console.warn('Fullscreen unavailable', error);
+      } finally {
+        syncFullscreen();
+        canvas.focus({preventScroll:true});
+      }
     }
     full.addEventListener('click', fullscreen);
     document.addEventListener('keydown', e => {
-      if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && document.fullscreenEnabled) fullscreen();
+      if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          (document.fullscreenElement || !full.hidden)) fullscreen();
     }, true);
     const load = document.querySelector('#loading');
     const bar = document.querySelector('progress');
@@ -78,6 +99,8 @@
         devicePixelRatio: Math.min(2,window.devicePixelRatio||1)
       }, value => {bar.value = value;}).then(() => {
         load.hidden = true;
+        ready = true;
+        syncFullscreen();
         canvas.focus({preventScroll:true});
       }).catch(fail);
     };
