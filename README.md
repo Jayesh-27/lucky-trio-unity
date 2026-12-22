@@ -4,14 +4,13 @@ Lucky Trio is a three-reel Unity slot game built for the Underpin Technology ass
 
 | Ready to spin | Reels in motion | Winning spin |
 | --- | --- | --- |
-| ![gold cabinet at rest](Docs/Gold.png) | ![The reels spinning](Docs/GoldSpin.png) | ![A matched centre line and the win celebration](Docs/GoldWin.png) |
+| ![Gold cabinet at rest](Docs/Gold.png) | ![The reels spinning](Docs/GoldSpin.png) | ![A matched centre line and the win celebration](Docs/GoldWin.png) |
 
-<details>
-<summary>Watch a spin and win</summary>
+## Winning spin
 
-![A complete spin from pressing Spin through the credit count-up](Docs/GoldWin.gif)
+![Ten-credit spin landing on three bells, followed by fireworks, coins and a 100-credit payout](Docs/GoldWin.gif)
 
-</details>
+The recording shows a 10-credit spin awarding 100 credits when three bells land on the centre line.
 
 ## Play the included WebGL build
 
@@ -43,9 +42,9 @@ Each session starts with 1,000 credits. Choose 10, 50, 100, 250 or 500 credits p
 | Three BAR symbols | 15× | 150 | 750 | 1,500 | 3,750 | 7,500 |
 | Three sevens | 30× | 300 | 1,500 | 3,000 | 7,500 | 15,000 |
 
-For example, a 10-credit spin with three cherries takes the balance from 1,000 to 990, then to 1,040. Unaffordable bets are skipped. At zero, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
+For example, a 10-credit spin with three cherries takes the balance from 1,000 to 990, then to 1,040. Unaffordable bets are skipped. When the balance falls below 10 credits, a free refill starts another session. All credits are virtual. There are no purchases, withdrawals or real-money prizes.
 
-The brass [payout board](Assets/UI/Materials/Paytable.shader) above the machine shows three matching symbols and the award for the current stake. It updates when you switch the bet or cabinet and highlights the winning combination during the count-up.
+The brass [payout board](Assets/UI/Materials/Paytable.shader) above the machine shows three matching symbols and the award for the current stake. It updates when you change the bet and highlights the winning combination during the count-up.
 
 Each spin has a 1 in 6 chance of matching. The game draws the full centre line before the reels move, independently of the bet, balance and prior results. Among wins, 60% are cherries, 25% bells, 10% BARs and 5% sevens. On a loss, each of the 60 nonmatching combinations has the same probability.
 
